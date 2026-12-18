@@ -85,7 +85,7 @@
 
   /* ---------- v3: front page ---------- */
   body.on-home nav.tabs{display:none}
-  nav.tabs{grid-template-columns:auto repeat(3,1fr)}
+  nav.tabs{grid-template-columns:auto repeat(4,1fr)}
   nav.tabs button.home{min-width:120px;background:#0b1220;border-color:#475569}
   .home-wrap{max-width:1000px;margin:0 auto;padding:22px 14px 30px;text-align:center}
   .home-wrap h1{font-size:32px;margin:6px 0 4px;font-weight:900}
@@ -101,6 +101,30 @@
   .tile.moves{background:linear-gradient(160deg,#1d4ed8,#1e3a8a)}
   .tile.fuels{background:linear-gradient(160deg,#d97706,#92400e)}
   .tile.protect{background:linear-gradient(160deg,#15803d,#14532d)}
+  .tile.pretrip{background:linear-gradient(160deg,#7c3aed,#4c1d95)}
+  .tiles{grid-template-columns:repeat(2,1fr);max-width:860px;margin:0 auto}
+  .tile{min-height:230px}
+  /* ---------- v3: pre-trip inspection ---------- */
+  .pt-grid{display:grid;grid-template-columns:repeat(2,1fr);max-width:720px;gap:12px;margin-bottom:8px}
+  .pt-group{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 14px 10px;margin-bottom:12px}
+  .pt-group h3{margin:10px 0 4px;font-size:21px;color:#c4b5fd}
+  .pt-item{display:grid;grid-template-columns:1.2fr auto 1.3fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .pt-item .lbl{font-size:20px;font-weight:700}
+  .pf{display:flex;gap:8px}
+  .pf button{min-width:92px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:#0f172a;color:var(--text);font-size:19px;font-weight:800;cursor:pointer;font-family:inherit}
+  .pf button.pass.on{background:var(--green);border-color:#4ade80;color:#fff}
+  .pf button.fail.on{background:var(--red);border-color:#f87171;color:#fff}
+  .pt-item input{min-height:52px;font-size:18px}
+  .pt-item.failed input{border-color:#f87171}
+  .pt-item.failed input::placeholder{color:#fca5a5}
+  .pt-progress{color:var(--muted);font-size:17px;margin:6px 0 12px}
+  td.fail-n{color:#f87171;font-weight:800}
+  td.ok-n{color:#86efac;font-weight:700}
+  @media (max-width:800px){
+    .pt-grid{grid-template-columns:repeat(2,1fr)}
+    .pt-item{grid-template-columns:1fr auto}
+    .pt-item input{grid-column:1 / -1}
+  }
   .admin-foot{margin-top:44px;display:flex;justify-content:center}
   .admin-link{background:none;border:1px solid #334155;border-radius:10px;color:#64748b;font-size:14px;
               padding:8px 14px;cursor:pointer;min-height:40px;font-family:inherit}
@@ -131,11 +155,50 @@
   .tlist{columns:3;font-size:16px;margin:0;padding-left:18px}
   .ok{color:#86efac;font-size:15px;min-height:20px;margin-top:8px}
 
+  /* ---------- v3: yard map (inside Yard Dog Moves) ---------- */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 0 14px;background:#0f172a;border:1px solid var(--line);border-radius:14px;padding:6px}
+  .seg button{min-height:58px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-size:21px;font-weight:800;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--blue);color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 14px;font-size:15px;color:var(--text)}
+  .legend span.k{display:inline-flex;align-items:center;gap:7px}
+  .legend i{display:inline-block;width:30px;height:22px;border-radius:5px;border:2px solid rgba(255,255,255,.25)}
+  .legend i.full{background:#15803d} .legend i.partial{background:linear-gradient(90deg,#15803d 50%,#d1d5db 50%)}
+  .legend i.dirty{background:#7c4a1e} .legend i.oos{background:#b91c1c}
+  .legend i.empty{background:transparent;border:2px dashed #64748b}
+  .ym-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
+  .ym-row .rn{display:flex;align-items:center;font-size:17px;font-weight:800;color:var(--muted)}
+  .ym-spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .spot{min-height:84px;border-radius:12px;border:2px dashed #64748b;background:transparent;color:#94a3b8;font-family:inherit;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;cursor:default}
+  .spot .sn{font-size:13px;font-weight:700;opacity:.9}
+  .spot .tn{font-size:21px;font-weight:900;line-height:1.1}
+  .spot .st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .spot.occ{border-style:solid;border-color:rgba(255,255,255,.3);color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  .spot.full{background:#15803d}
+  .spot.dirty{background:#7c4a1e}
+  .spot.oos{background:#b91c1c}
+  .spot.partial{background:linear-gradient(90deg,#15803d 50%,#d1d5db 50%);color:#0b1220;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+  .spot.partial .sn,.spot.partial .st{color:#0b1220}
+  .spot.sel{outline:4px solid #facc15;outline-offset:2px}
+  .ym-detail{margin-top:16px;background:var(--panel);border:2px solid #facc15;border-radius:16px;padding:16px}
+  .ym-detail h3{margin:0 0 10px;font-size:28px}
+  .ym-detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 12px;font-size:19px}
+  .ym-detail dt{color:var(--muted)} .ym-detail dd{margin:0;font-weight:700}
+  .ym-detail .swatch{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid rgba(255,255,255,.4)}
+  .ym-detail .swatch.full{background:#15803d} .ym-detail .swatch.partial{background:linear-gradient(90deg,#15803d 50%,#d1d5db 50%)}
+  .ym-detail .swatch.dirty{background:#7c4a1e} .ym-detail .swatch.oos{background:#b91c1c}
+  .ym-detail .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .ym-detail .acts button{min-height:54px;padding:0 18px;border:none;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;color:#fff}
+  .ym-detail .tomove{background:var(--blue)} .ym-detail .close{background:#334155}
+  .move.hl{outline:4px solid #facc15;outline-offset:2px}
+
   @media (max-width:700px){
+    .ym-row{grid-template-columns:1fr}
     .tiles{grid-template-columns:1fr}
-    .tile{min-height:170px}
+    .tile{min-height:150px}
+    .pt-grid{grid-template-columns:1fr}
     .acards{grid-template-columns:1fr}
-    nav.tabs{grid-template-columns:auto repeat(3,1fr);gap:6px}
+    nav.tabs{grid-template-columns:auto repeat(4,1fr);gap:6px}
     nav.tabs button.home{min-width:72px;font-size:16px}
     nav.tabs button{font-size:17px;min-height:64px}
     .pair{font-size:27px}
@@ -153,6 +216,7 @@
   <button data-v="moves">Yard Dog<br>Moves</button>
   <button data-v="fuels">Fuels</button>
   <button data-v="protect">Product<br>Protection</button>
+  <button data-v="pretrip">Pre-Trip<br>Inspection</button>
 </nav>
 
 <main>
@@ -165,6 +229,7 @@
         <button class="tile moves" data-v="moves"><span class="ico">&#128667;</span><span class="name">Yard Dog<br>Moves</span><span class="desc">From &rarr; to move list</span></button>
         <button class="tile fuels" data-v="fuels"><span class="ico">&#9981;</span><span class="name">Fuels</span><span class="desc">Find a trailer &amp; log fuel</span></button>
         <button class="tile protect" data-v="protect"><span class="ico">&#10052;&#65039;</span><span class="name">Product<br>Protection</span><span class="desc">Shag List &middot; temps &amp; fuel check</span></button>
+        <button class="tile pretrip" data-v="pretrip"><span class="ico">&#128203;</span><span class="name">Pre-Trip<br>Inspection</span><span class="desc">Truck walk-around</span></button>
       </div>
       <div class="admin-foot">
         <button class="admin-link" id="adminEntry">&#9881; Admin &middot; site maintainers only</button>
@@ -174,8 +239,25 @@
 
   <!-- 1. YARD DOG MOVES -->
   <section id="moves" class="view">
+    <div class="seg" role="tablist" aria-label="Moves or yard map">
+      <button id="segMoves" class="on" data-pane="movesPane">Moves</button>
+      <button id="segMap" data-pane="mapPane">Yard Map</button>
+    </div>
+    <div id="movesPane">
     <div id="moveList"></div>
     <button class="reset" id="resetMoves">Reset sample moves</button>
+    </div>
+    <div id="mapPane" hidden>
+      <div class="legend" aria-label="Legend">
+        <span class="k"><i class="full"></i>Full / complete</span>
+        <span class="k"><i class="partial"></i>Partial</span>
+        <span class="k"><i class="dirty"></i>Dirty</span>
+        <span class="k"><i class="oos"></i>Out of service</span>
+        <span class="k"><i class="empty"></i>Empty spot</span>
+      </div>
+      <div id="yardMap"></div>
+      <div class="ym-detail" id="ymDetail" hidden></div>
+    </div>
   </section>
 
   <!-- 2. FUELS -->
@@ -205,7 +287,22 @@
     <button class="reset" id="resetRound">Start new round</button>
   </section>
 
-  <!-- 4. ADMIN (site maintainers) -->
+  <!-- 4. PRE-TRIP INSPECTION -->
+  <section id="pretrip" class="view">
+    <p class="progress">Outside walk-around checklist. Complete it before entering the cab.</p>
+    <div class="pt-grid pt-top">
+      <div><label for="ptDriver">Driver name</label><input id="ptDriver" type="text" autocomplete="off" placeholder="Name"></div>
+      <div><label for="ptDate">Date</label><input id="ptDate" type="date"></div>
+    </div>
+    <p class="pt-progress" id="ptProgress"></p>
+    <div id="ptGroups"></div>
+    <button class="save" id="ptSubmit">Submit inspection</button>
+    <div class="msg" id="ptMsg"></div>
+    <h2>Recent inspections</h2>
+    <table id="ptLog"><thead><tr><th>Submitted</th><th>Driver</th><th>Date</th><th>Passed</th><th>Failed</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- 5. ADMIN (site maintainers) -->
   <section id="admin" class="view">
     <div class="admin-bar">
       <button class="homebtn" data-v="home">&#8962; Home</button>
@@ -272,7 +369,7 @@
 
         <div class="acard">
           <h3>About / version</h3>
-          <p>Yard App prototype v3 (front page + admin). Single offline HTML file; data stays on this device.<br>Build marker: yms-mockup-v3-front-page</p>
+          <p>Yard App prototype v3 (front page with four sections + admin). Single offline HTML file; data stays on this device.<br>Build marker: yms-mockup-v3-front-page</p>
           <button class="abtn ghost" id="admLock">Lock admin</button>
         </div>
       </div>
@@ -283,21 +380,25 @@
 <script>
 /* ---------- sample data (same trailers as before; locations renamed for the yard: A1, B6, Door 1 ...) ---------- */
 const TRAILERS = [
-  // reefer trailers (product protection rounds)
-  {no:'R-8821', type:'reefer', loc:'A2',     load:'empty',  setpoint:-10, actual:-8,  fuel:70},
-  {no:'R-8830', type:'reefer', loc:'B4',     load:'empty',  setpoint:34,  actual:48,  fuel:55},
-  {no:'R-8802', type:'reefer', loc:'C1',     load:'loaded', setpoint:0,   actual:1,   fuel:18},
-  {no:'R-8790', type:'reefer', loc:'Door 1', load:'loaded', setpoint:-10, actual:-9,  fuel:62},
-  {no:'R-8755', type:'reefer', loc:'E2',     load:'empty',  setpoint:-10, actual:-10, fuel:40},
-  {no:'R-8701', type:'reefer', loc:'Drop B3',load:'empty',  setpoint:0,   actual:-2,  fuel:22},
-  {no:'R-8760', type:'reefer', loc:'B6',     load:'empty',  setpoint:34,  actual:36,  fuel:80},
+  // reefer trailers (product protection rounds). status: full | partial | dirty | oos (yard map colors)
+  {no:'R-8821', type:'reefer', loc:'A2',     load:'empty',  setpoint:-10, actual:-8,  fuel:70, status:'partial'},
+  {no:'R-8830', type:'reefer', loc:'B4',     load:'empty',  setpoint:34,  actual:48,  fuel:55, status:'dirty'},
+  {no:'R-8802', type:'reefer', loc:'C1',     load:'loaded', setpoint:0,   actual:1,   fuel:18, status:'full'},
+  {no:'R-8790', type:'reefer', loc:'Door 1', load:'loaded', setpoint:-10, actual:-9,  fuel:62, status:'full'},
+  {no:'R-8755', type:'reefer', loc:'E2',     load:'empty',  setpoint:-10, actual:-10, fuel:40, status:'oos'},
+  {no:'R-8701', type:'reefer', loc:'Drop B3',load:'empty',  setpoint:0,   actual:-2,  fuel:22, status:'dirty'},
+  {no:'R-8760', type:'reefer', loc:'B6',     load:'empty',  setpoint:34,  actual:36,  fuel:80, status:'partial'},
   // other trailers (fuel search can find these too)
-  {no:'H-4410', type:'live hog', loc:'Live A1'},
-  {no:'H-4417', type:'live hog', loc:'Live A3'},
-  {no:'H-4402', type:'live hog', loc:'Live Door 1'},
-  {no:'H-4390', type:'live hog', loc:'Live Door 2'},
-  {no:'DV-2210', type:'dry van', loc:'Dry A1'},
-  {no:'BP-310', type:'rendering', loc:'Rendering 1'},
+  {no:'H-4410', type:'live hog', loc:'Live A1', status:'full'},
+  {no:'H-4417', type:'live hog', loc:'Live A3', status:'oos'},
+  {no:'H-4402', type:'live hog', loc:'Live Door 1', status:'partial'},
+  {no:'H-4390', type:'live hog', loc:'Live Door 2', status:'dirty'},
+  {no:'DV-2210', type:'dry van', loc:'Dry A1', status:'full'},
+  {no:'BP-310', type:'rendering', loc:'Rendering 1', status:'dirty'},
+  // extra sample trailers for the yard map
+  {no:'DV-2231', type:'dry van', loc:'A4', status:'dirty'},
+  {no:'DV-2240', type:'dry van', loc:'B2', status:'oos'},
+  {no:'DV-2218', type:'dry van', loc:'Dry A2', status:'partial'},
 ];
 
 const MOVES = [
@@ -328,9 +429,12 @@ const nowHM = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2
 
 /* ---------- navigation: one section at a time ---------- */
 function go(v){ location.hash = v; show(v); }
+let currentView = null;
 function show(v){
-  if (!['home','moves','fuels','protect','admin'].includes(v)) v = 'home';
+  if (!['home','moves','fuels','protect','pretrip','admin'].includes(v)) v = 'home';
   document.body.classList.toggle('on-home', v === 'home' || v === 'admin');
+  if (v === 'moves' && currentView !== 'moves') showPane('movesPane');
+  currentView = v;
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === v));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
@@ -351,7 +455,7 @@ function renderMoves(){
     const btn = st === 'done' ? '' : (st === 'started'
       ? '<button class="done" data-id="'+m.id+'" data-act="done">Done</button>'
       : '<button class="start" data-id="'+m.id+'" data-act="start">Start</button>');
-    return '<div class="move '+(st === 'started' ? 'started' : '')+(st === 'done' ? ' finished' : '')+'">'+
+    return '<div class="move '+(st === 'started' ? 'started' : '')+(st === 'done' ? ' finished' : '')+'" data-trailer="'+esc(m.trailer)+'">'+
       '<div><div class="pair">'+esc(m.from)+'<span class="arrow">&rarr;</span>'+esc(m.to)+'</div>'+
       '<div class="trl">'+esc(m.trailer)+(st === 'started' ? ' &middot; started' : '')+'</div></div>'+
       '<div class="btns">'+btn+'</div></div>';
@@ -361,6 +465,7 @@ function renderMoves(){
     moveState[b.dataset.id] = b.dataset.act === 'start' ? 'started' : 'done';
     store.set('yms2.moves', moveState);
     renderMoves();
+    renderDetail();
   });
 }
 document.getElementById('resetMoves').onclick = () => { moveState = {}; store.del('yms2.moves'); renderMoves(); };
@@ -475,14 +580,150 @@ function renderPP(){
 }
 document.getElementById('resetRound').onclick = () => { pp = {}; store.del('yms2.pp'); renderPP(); };
 
-/* ---------- 4. admin (site maintainers) ---------- */
+const $ = id => document.getElementById(id);
+/* ---------- 4. pre-trip inspection ---------- */
+const PT_ITEMS = [
+  'Transmission light (off = pass)',
+  'Windshield wipers working',
+  'Tires good',
+  'Windows good',
+  'Mirrors good',
+  'Heater working',
+  'Engine oil level',
+  'Transmission fluid level',
+];
+const SEED_PT = [
+  {ts:'2026-12-18T06:05:00', at:'06:05', driver:'Sample Driver A', date:'2026-12-18', pass:8, fail:0, unchecked:0, items:{}},
+  {ts:'2026-12-18T05:40:00', at:'05:40', driver:'Sample Driver B', date:'2026-12-18', pass:7, fail:1, unchecked:0, items:{}},
+];
+let ptLog = store.get('yms2.pretrip', null);
+if (!ptLog) { ptLog = SEED_PT.slice(); store.set('yms2.pretrip', ptLog); }
+let ptState = {};
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function buildPT(){
+  $('ptGroups').innerHTML = '<div class="pt-group">' +
+    PT_ITEMS.map(i => { const k = i; return '<div class="pt-item" data-k="'+esc(k)+'">'+
+      '<div class="lbl">'+esc(i)+'</div>'+
+      '<div class="pf"><button type="button" class="pass" data-k="'+esc(k)+'" data-r="pass">Pass</button><button type="button" class="fail" data-k="'+esc(k)+'" data-r="fail">Fail</button></div>'+
+      '<input type="text" autocomplete="off" placeholder="Notes (optional)" data-note="'+esc(k)+'" aria-label="Notes '+esc(i)+'">'+
+      '</div>'; }).join('') + '</div>';
+  $('ptGroups').querySelectorAll('.pf button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    ptState[k] = Object.assign({}, ptState[k], {result: (ptState[k] && ptState[k].result === b.dataset.r) ? null : b.dataset.r});
+    paintPT();
+  });
+  $('ptGroups').querySelectorAll('input[data-note]').forEach(inp => inp.oninput = () => {
+    ptState[inp.dataset.note] = Object.assign({}, ptState[inp.dataset.note], {notes: inp.value});
+  });
+  if (!$('ptDate').value) $('ptDate').value = todayISO();
+  paintPT();
+}
+function paintPT(){
+  let done = 0;
+  document.querySelectorAll('.pt-item').forEach(row => {
+    const st = ptState[row.dataset.k] || {};
+    if (st.result) done++;
+    row.classList.toggle('failed', st.result === 'fail');
+    row.querySelector('button.pass').classList.toggle('on', st.result === 'pass');
+    row.querySelector('button.fail').classList.toggle('on', st.result === 'fail');
+    row.querySelector('input').placeholder = st.result === 'fail' ? 'Notes: describe the problem' : 'Notes (optional)';
+  });
+  $('ptProgress').textContent = done + ' of ' + PT_ITEMS.length + ' items marked';
+}
+function renderPTLog(){
+  document.querySelector('#ptLog tbody').innerHTML = ptLog.slice(0, 10).map(e =>
+    '<tr><td>'+esc(e.date === todayISO() ? e.at : e.date + ' ' + e.at)+'</td><td><b>'+esc(e.driver)+'</b></td><td>'+esc(e.date)+'</td>'+
+    '<td class="ok-n">'+e.pass+' / '+PT_ITEMS.length+'</td><td class="'+(e.fail > 0 ? 'fail-n' : '')+'">'+(e.fail > 0 ? e.fail + ' fail' : '0')+(e.unchecked ? ' <span style="color:#94a3b8;font-weight:500">('+e.unchecked+' not marked)</span>' : '')+'</td></tr>').join('')
+    || '<tr><td colspan="5" style="color:#94a3b8">No inspections yet</td></tr>';
+}
+$('ptSubmit').onclick = () => {
+  const msg = $('ptMsg');
+  const driver = $('ptDriver').value.trim();
+  if (!driver) { msg.textContent = 'Enter driver name'; msg.className = 'msg err'; $('ptDriver').focus(); return; }
+  const items = {}; let pass = 0, fail = 0, unchecked = 0;
+  PT_ITEMS.forEach(k => { const st = ptState[k] || {}; items[k] = {result: st.result || null, notes: (st.notes || '').trim()};
+    if (st.result === 'pass') pass++; else if (st.result === 'fail') fail++; else unchecked++; });
+  if (unchecked && !confirm(unchecked + ' item(s) not marked. Submit anyway?')) return;
+  ptLog.unshift({ts: new Date().toISOString(), at: nowHM(), driver, date: $('ptDate').value || todayISO(), pass, fail, unchecked, items});
+  ptLog = ptLog.slice(0, 100); store.set('yms2.pretrip', ptLog);
+  msg.textContent = 'Saved inspection for ' + driver + ': ' + pass + ' pass, ' + fail + ' fail';
+  msg.className = fail ? 'msg err' : 'msg';
+  ptState = {};
+  $('ptDriver').value = '';
+  $('ptDate').value = todayISO();
+  document.querySelectorAll('#ptGroups input[data-note]').forEach(i => i.value = '');
+  paintPT(); renderPTLog();
+};
+
+/* ---------- yard map (toggle inside Yard Dog Moves) ---------- */
+const YARD_ROWS = [
+  ['Doors',        ['Door 1','Door 2','Door 3','Door 4','Door 5']],
+  ['Inbound doors',['Inbound Door 1','Inbound Door 2']],
+  ['Live doors',   ['Live Door 1','Live Door 2','Live Door 3']],
+  ['Row A',        ['A1','A2','A3','A4']],
+  ['Row B',        ['B1','B2','B3','B4','B5','B6']],
+  ['Row C',        ['C1','C2','C3']],
+  ['Row E',        ['E1','E2','E3']],
+  ['Drop',         ['Drop B1','Drop B2','Drop B3']],
+  ['Live row',     ['Live A1','Live A2','Live A3']],
+  ['Dry row',      ['Dry A1','Dry A2']],
+  ['Wash',         ['Wash 1','Wash 2']],
+  ['Fuel',         ['Fuel 1','Fuel 2']],
+  ['Rendering',    ['Rendering 1']],
+];
+const STATUS_LABEL = {full:'Full / complete', partial:'Partial', dirty:'Dirty', oos:'Out of service'};
+let ymSelected = null;
+function movesFor(no){ return MOVES.filter(m => m.trailer === no); }
+function renderMap(){
+  const byLoc = {};
+  TRAILERS.forEach(t => { if (t.status) byLoc[t.loc] = t; });
+  $('yardMap').innerHTML = YARD_ROWS.map(([name, spots]) => '<div class="ym-row"><div class="rn">'+esc(name)+'</div><div class="ym-spots">' +
+    spots.map(sp => { const t = byLoc[sp];
+      return t ? '<button type="button" class="spot occ '+t.status+(ymSelected === t.no ? ' sel' : '')+'" data-no="'+esc(t.no)+'"><span class="sn">'+esc(sp)+'</span><span class="tn">'+esc(t.no)+'</span><span class="st">'+(t.status === 'partial' ? 'partial' : esc(STATUS_LABEL[t.status]))+'</span></button>'
+               : '<div class="spot"><span class="sn">'+esc(sp)+'</span><span class="st">empty</span></div>';
+    }).join('') + '</div></div>').join('');
+  $('yardMap').querySelectorAll('.spot.occ').forEach(b => b.onclick = () => { ymSelected = b.dataset.no; renderMap(); renderDetail(); });
+}
+function renderDetail(){
+  const box = $('ymDetail');
+  const t = TRAILERS.find(x => x.no === ymSelected);
+  if (!t) { box.hidden = true; return; }
+  const ms = movesFor(t.no);
+  const mv = ms.length ? ms.map(m => esc(m.from) + ' &rarr; ' + esc(m.to) + (moveState[m.id] === 'done' ? ' (done)' : moveState[m.id] === 'started' ? ' (started)' : '')).join(', ') : 'None';
+  box.innerHTML = '<h3>'+esc(t.no)+'</h3><dl>'+
+    '<dt>Status</dt><dd><i class="swatch '+t.status+'"></i>'+esc(STATUS_LABEL[t.status])+'</dd>'+
+    '<dt>Location</dt><dd>'+esc(t.loc)+'</dd>'+
+    '<dt>Type</dt><dd>'+esc(t.type)+(t.load ? ' &middot; ' + esc(t.load) : '')+'</dd>'+
+    '<dt>Assigned move</dt><dd>'+mv+'</dd></dl>'+
+    '<div class="acts">'+(ms.length ? '<button class="tomove" data-no="'+esc(t.no)+'">Show in Yard Dog Moves</button>' : '')+'<button class="close">Close</button></div>';
+  box.hidden = false;
+  box.querySelector('.close').onclick = () => { ymSelected = null; renderMap(); renderDetail(); };
+  const tm = box.querySelector('.tomove');
+  if (tm) tm.onclick = () => showPane('movesPane', t.no);
+}
+function showPane(pane, highlightTrailer){
+  $('movesPane').hidden = pane !== 'movesPane';
+  $('mapPane').hidden = pane !== 'mapPane';
+  $('segMoves').classList.toggle('on', pane === 'movesPane');
+  $('segMap').classList.toggle('on', pane === 'mapPane');
+  document.querySelectorAll('.move.hl').forEach(m => m.classList.remove('hl'));
+  if (pane === 'mapPane') renderMap();
+  if (highlightTrailer) {
+    const rows = [...document.querySelectorAll('#moveList .move')].filter(r => r.dataset.trailer === highlightTrailer);
+    rows.forEach(r => r.classList.add('hl'));
+    if (rows[0]) rows[0].scrollIntoView({block:'center'});
+  } else window.scrollTo(0, 0);
+}
+$('segMoves').onclick = () => showPane('movesPane');
+$('segMap').onclick = () => showPane('mapPane');
+
+/* ---------- 5. admin (site maintainers) ---------- */
 const DEFAULT_SITE = 'Seaboard Foods \u00b7 Guymon Yard';
 const DEFAULT_THR = {temp:5, fuel:25};
 let thresholds = Object.assign({}, DEFAULT_THR, store.get('yms2.thresholds', {}));
 function applySiteName(){
   document.getElementById('homeTitle').textContent = store.get('yms2.siteName', DEFAULT_SITE);
 }
-const $ = id => document.getElementById(id);
 function renderAdmin(){
   $('admSite').value = store.get('yms2.siteName', DEFAULT_SITE);
   $('admTemp').value = thresholds.temp;
@@ -525,6 +766,9 @@ $('admReset').onclick = () => {
   try { Object.keys(localStorage).filter(k => k.startsWith('yms2.')).forEach(k => localStorage.removeItem(k)); } catch(e){}
   moveState = {}; pp = {}; thresholds = Object.assign({}, DEFAULT_THR);
   fuelLog = SEED_FUEL_LOG.slice(); store.set('yms2.fuelLog', fuelLog);
+  ptLog = SEED_PT.slice(); store.set('yms2.pretrip', ptLog); ptState = {};
+  $('ptDriver').value = ''; $('ptDate').value = todayISO(); $('ptMsg').textContent = '';
+  document.querySelectorAll('#ptGroups input[data-note]').forEach(i => i.value = ''); paintPT(); renderPTLog();
   fuelTrailer = null; fuelSearch.value = ''; $('fuelForm').hidden = true; $('fuelMsg').textContent = '';
   applySiteName(); renderMoves(); renderMatches(); renderFuelLog(); renderPP(); renderAdmin();
   $('admResetMsg').textContent = 'Sample data reset';
@@ -532,7 +776,7 @@ $('admReset').onclick = () => {
 $('admExport').onclick = () => {
   const data = {exported: new Date().toISOString(), siteName: store.get('yms2.siteName', DEFAULT_SITE), thresholds,
                 moves: MOVES.map(m => Object.assign({}, m, {status: moveState[m.id] || 'open'})),
-                fuelLog, productProtection: pp, trailers: TRAILERS};
+                fuelLog, productProtection: pp, preTripInspections: ptLog, trailers: TRAILERS};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'yms-export.json';
@@ -543,9 +787,12 @@ $('admExport').onclick = () => {
 
 /* ---------- init ---------- */
 renderMoves();
+renderMap();
 renderMatches();
 renderFuelLog();
 renderPP();
+buildPT();
+renderPTLog();
 applySiteName();
 adminGate();
 show(location.hash.slice(1));
