@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>Yard App - Moves, Fuels, Product Protection</title>
-<!-- yms-mockup-v2-three-sections -->
+<title>Yard App - Guymon Front Page</title>
+<!-- yms-mockup-v3-front-page -->
 <style>
   :root{--bg:#0b1220;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;
         --blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626}
@@ -83,7 +83,60 @@
   .added{font-size:13px;color:#86efac}
   .progress{color:var(--muted);font-size:16px;margin:0 0 12px}
 
+  /* ---------- v3: front page ---------- */
+  body.on-home nav.tabs{display:none}
+  nav.tabs{grid-template-columns:auto repeat(3,1fr)}
+  nav.tabs button.home{min-width:120px;background:#0b1220;border-color:#475569}
+  .home-wrap{max-width:1000px;margin:0 auto;padding:22px 14px 30px;text-align:center}
+  .home-wrap h1{font-size:32px;margin:6px 0 4px;font-weight:900}
+  .home-wrap .sub{color:var(--muted);font-size:18px;margin:0 0 22px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:300px;
+        border-radius:22px;border:3px solid rgba(255,255,255,.18);color:#fff;cursor:pointer;padding:18px 12px;
+        font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .tile:active{transform:scale(.98)}
+  .tile .ico{font-size:64px;line-height:1}
+  .tile .name{font-size:34px;font-weight:900;line-height:1.1}
+  .tile .desc{font-size:20px;font-weight:600;opacity:.9}
+  .tile.moves{background:linear-gradient(160deg,#1d4ed8,#1e3a8a)}
+  .tile.fuels{background:linear-gradient(160deg,#d97706,#92400e)}
+  .tile.protect{background:linear-gradient(160deg,#15803d,#14532d)}
+  .admin-foot{margin-top:44px;display:flex;justify-content:center}
+  .admin-link{background:none;border:1px solid #334155;border-radius:10px;color:#64748b;font-size:14px;
+              padding:8px 14px;cursor:pointer;min-height:40px;font-family:inherit}
+  .admin-link:hover{color:#94a3b8;border-color:#475569}
+  /* ---------- v3: admin ---------- */
+  .admin-bar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .admin-bar h1{font-size:26px;margin:0;color:#fbbf24}
+  .homebtn{min-height:52px;min-width:110px;padding:0 18px;border-radius:12px;border:2px solid #475569;background:#0f172a;
+           color:var(--text);font-size:19px;font-weight:800;cursor:pointer;font-family:inherit}
+  .note{background:#3a2e10;border:1px dashed #d97706;color:#fde68a;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+  .pinbox{max-width:420px;margin:30px auto;background:var(--panel);border:1px solid #d97706;border-radius:16px;padding:20px}
+  .pinbox h2{margin-top:0;color:#fbbf24;font-size:20px}
+  .pinbox input{margin-bottom:12px;text-align:center;letter-spacing:.3em}
+  .pinbox .go{width:100%;min-height:60px;border:none;border-radius:12px;background:var(--amber);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+  .acards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .acard{background:var(--panel);border:1px solid var(--line);border-top:4px solid #d97706;border-radius:14px;padding:16px}
+  .acard h3{margin:0 0 10px;font-size:19px}
+  .acard p{margin:0 0 10px;color:var(--muted);font-size:15px}
+  .acard input{min-height:50px;font-size:20px;margin-bottom:10px}
+  .acard .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .abtn{min-height:50px;padding:0 16px;border-radius:12px;border:none;background:var(--blue);color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+  .abtn.danger{background:var(--red)}
+  .abtn.ghost{background:#334155}
+  .abtn:disabled{opacity:.55;cursor:default}
+  .tag{display:inline-block;font-size:12px;font-weight:700;color:#94a3b8;border:1px solid #475569;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+  .locs{display:flex;flex-wrap:wrap;gap:6px}
+  .locs span{background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:15px}
+  .tlist{columns:3;font-size:16px;margin:0;padding-left:18px}
+  .ok{color:#86efac;font-size:15px;min-height:20px;margin-top:8px}
+
   @media (max-width:700px){
+    .tiles{grid-template-columns:1fr}
+    .tile{min-height:170px}
+    .acards{grid-template-columns:1fr}
+    nav.tabs{grid-template-columns:auto repeat(3,1fr);gap:6px}
+    nav.tabs button.home{min-width:72px;font-size:16px}
     nav.tabs button{font-size:17px;min-height:64px}
     .pair{font-size:27px}
     .btns button{min-width:84px;min-height:60px;font-size:19px}
@@ -96,12 +149,29 @@
 </head>
 <body>
 <nav class="tabs" aria-label="Sections">
+  <button class="home" data-v="home" aria-label="Back to home">&#8962; Home</button>
   <button data-v="moves">Yard Dog<br>Moves</button>
   <button data-v="fuels">Fuels</button>
   <button data-v="protect">Product<br>Protection</button>
 </nav>
 
 <main>
+  <!-- 0. FRONT PAGE -->
+  <section id="home" class="view">
+    <div class="home-wrap">
+      <h1 id="homeTitle">Seaboard Foods &middot; Guymon Yard</h1>
+      <p class="sub">Pick a section</p>
+      <div class="tiles">
+        <button class="tile moves" data-v="moves"><span class="ico">&#128667;</span><span class="name">Yard Dog<br>Moves</span><span class="desc">From &rarr; to move list</span></button>
+        <button class="tile fuels" data-v="fuels"><span class="ico">&#9981;</span><span class="name">Fuels</span><span class="desc">Find a trailer &amp; log fuel</span></button>
+        <button class="tile protect" data-v="protect"><span class="ico">&#10052;&#65039;</span><span class="name">Product<br>Protection</span><span class="desc">Shag List &middot; temps &amp; fuel check</span></button>
+      </div>
+      <div class="admin-foot">
+        <button class="admin-link" id="adminEntry">&#9881; Admin &middot; site maintainers only</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 1. YARD DOG MOVES -->
   <section id="moves" class="view">
     <div id="moveList"></div>
@@ -133,6 +203,80 @@
     <div class="pp-head"><div>Trailer</div><div>Setpoint / Actual</div><div>Fuel</div><div style="text-align:center">Checked</div><div>Add fuel (gal)</div></div>
     <div id="ppList"></div>
     <button class="reset" id="resetRound">Start new round</button>
+  </section>
+
+  <!-- 4. ADMIN (site maintainers) -->
+  <section id="admin" class="view">
+    <div class="admin-bar">
+      <button class="homebtn" data-v="home">&#8962; Home</button>
+      <h1>&#9881; Admin &middot; Site Settings</h1>
+    </div>
+
+    <div class="pinbox" id="pinBox">
+      <h2>Admin PIN</h2>
+      <p class="note">Placeholder only, not real security. This demo page has no login; anyone can get in with the demo PIN <b>1234</b>.</p>
+      <label for="pin">Enter PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="&bull;&bull;&bull;&bull;">
+      <button class="go" id="pinGo">Open Admin</button>
+      <div class="msg err" id="pinMsg"></div>
+    </div>
+
+    <div id="adminPanel" hidden>
+      <p class="note">Prototype settings for whoever maintains the site. Placeholder options are marked; nothing here is enforced.</p>
+      <div class="acards">
+        <div class="acard">
+          <h3>Site name / plant name</h3>
+          <label for="admSite">Shown on the front page</label>
+          <input id="admSite" type="text" maxlength="60">
+          <button class="abtn" id="admSaveSite">Save name</button>
+          <div class="ok" id="admSiteMsg"></div>
+        </div>
+
+        <div class="acard">
+          <h3>Yard locations &amp; doors <span class="tag">view only</span></h3>
+          <p>Locations used by the sample moves and trailers. Editing comes later.</p>
+          <div class="locs" id="admLocs"></div>
+        </div>
+
+        <div class="acard">
+          <h3>Trailer list / sample data reset</h3>
+          <p><span id="admTrailerCount"></span> sample trailers on this device.</p>
+          <ul class="tlist" id="admTrailers"></ul>
+          <button class="abtn danger" id="admReset" style="margin-top:12px">Reset sample data</button>
+          <p style="margin-top:8px">Clears moves, fuel log, round checks and settings saved on this device and reloads the sample data.</p>
+          <div class="ok" id="admResetMsg"></div>
+        </div>
+
+        <div class="acard">
+          <h3>Alert thresholds</h3>
+          <div class="row2">
+            <div><label for="admTemp">Temp tolerance (&deg;F off setpoint)</label><input id="admTemp" type="number" inputmode="decimal" min="0" step="0.5"></div>
+            <div><label for="admFuel">Low fuel (%)</label><input id="admFuel" type="number" inputmode="numeric" min="0" max="100"></div>
+          </div>
+          <button class="abtn" id="admSaveThr">Save thresholds</button>
+          <div class="ok" id="admThrMsg"></div>
+        </div>
+
+        <div class="acard">
+          <h3>Users &amp; roles <span class="tag">placeholder</span></h3>
+          <p>Yard dog, fueler, product protection, shift lead, admin. Logins would need a server, which this static demo does not have.</p>
+          <button class="abtn ghost" disabled>Manage users (coming later)</button>
+        </div>
+
+        <div class="acard">
+          <h3>Export data</h3>
+          <p>Download everything saved on this device (moves, fuel log, round checks, settings) as a JSON file.</p>
+          <button class="abtn" id="admExport">Download JSON</button>
+          <div class="ok" id="admExportMsg"></div>
+        </div>
+
+        <div class="acard">
+          <h3>About / version</h3>
+          <p>Yard App prototype v3 (front page + admin). Single offline HTML file; data stays on this device.<br>Build marker: yms-mockup-v3-front-page</p>
+          <button class="abtn ghost" id="admLock">Lock admin</button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -183,15 +327,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const nowHM = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12:false});
 
 /* ---------- navigation: one section at a time ---------- */
+function go(v){ location.hash = v; show(v); }
 function show(v){
-  if (!['moves','fuels','protect'].includes(v)) v = 'moves';
+  if (!['home','moves','fuels','protect','admin'].includes(v)) v = 'home';
+  document.body.classList.toggle('on-home', v === 'home' || v === 'admin');
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === v));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
   setTimeout(() => window.scrollTo(0, 0), 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v; show(b.dataset.v); });
+document.querySelectorAll('nav.tabs button, .tile, .homebtn').forEach(b => b.onclick = () => go(b.dataset.v));
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
 /* ---------- 1. yard dog moves ---------- */
@@ -297,9 +443,9 @@ function renderPP(){
     if (s.checked) checked++;
     const lvl = currentLevel(t.no);
     const fuel = lvl != null ? lvl : t.fuel;
-    const tempBad = Math.abs(t.actual - t.setpoint) > 5;
-    const fuelBad = fuel < 25;
-    const flags = [tempBad ? 'Temp ' + Math.abs(t.actual - t.setpoint) + '\u00b0F off setpoint' : '', fuelBad ? 'Fuel under 25%' : ''].filter(Boolean);
+    const tempBad = Math.abs(t.actual - t.setpoint) > thresholds.temp;
+    const fuelBad = fuel < thresholds.fuel;
+    const flags = [tempBad ? 'Temp ' + Math.abs(t.actual - t.setpoint) + '\u00b0F off setpoint' : '', fuelBad ? 'Fuel under ' + thresholds.fuel + '%' : ''].filter(Boolean);
     return '<div class="pp'+(flags.length ? ' flag' : '')+(s.checked ? ' checked' : '')+'">'+
       '<div><div class="no">'+t.no+'</div><div class="loc">'+esc(t.loc)+' &middot; '+t.load+'</div></div>'+
       '<div class="temps '+(tempBad ? 'bad' : '')+'">'+t.setpoint+'\u00b0F / '+t.actual+'\u00b0F<small>setpoint / actual</small></div>'+
@@ -329,11 +475,79 @@ function renderPP(){
 }
 document.getElementById('resetRound').onclick = () => { pp = {}; store.del('yms2.pp'); renderPP(); };
 
+/* ---------- 4. admin (site maintainers) ---------- */
+const DEFAULT_SITE = 'Seaboard Foods \u00b7 Guymon Yard';
+const DEFAULT_THR = {temp:5, fuel:25};
+let thresholds = Object.assign({}, DEFAULT_THR, store.get('yms2.thresholds', {}));
+function applySiteName(){
+  document.getElementById('homeTitle').textContent = store.get('yms2.siteName', DEFAULT_SITE);
+}
+const $ = id => document.getElementById(id);
+function renderAdmin(){
+  $('admSite').value = store.get('yms2.siteName', DEFAULT_SITE);
+  $('admTemp').value = thresholds.temp;
+  $('admFuel').value = thresholds.fuel;
+  const locs = [];
+  MOVES.forEach(m => { locs.push(m.from, m.to); });
+  TRAILERS.forEach(t => locs.push(t.loc));
+  $('admLocs').innerHTML = [...new Set(locs)].sort().map(l => '<span>'+esc(l)+'</span>').join('');
+  $('admTrailers').innerHTML = TRAILERS.map(t => '<li>'+esc(t.no)+'</li>').join('');
+  $('admTrailerCount').textContent = TRAILERS.length;
+}
+let adminUnlocked = false;
+function adminGate(){
+  $('pinBox').hidden = adminUnlocked;
+  $('adminPanel').hidden = !adminUnlocked;
+  if (adminUnlocked) renderAdmin();
+  else { $('pin').value = ''; $('pinMsg').textContent = ''; }
+}
+function tryPin(){
+  if ($('pin').value.trim() === '1234') { adminUnlocked = true; adminGate(); }
+  else { $('pinMsg').textContent = 'Wrong PIN (demo PIN is 1234)'; }
+}
+$('adminEntry').onclick = () => go('admin');
+$('pinGo').onclick = tryPin;
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); });
+$('admLock').onclick = () => { adminUnlocked = false; adminGate(); go('home'); };
+$('admSaveSite').onclick = () => {
+  const v = $('admSite').value.trim() || DEFAULT_SITE;
+  store.set('yms2.siteName', v); applySiteName();
+  $('admSiteMsg').textContent = 'Saved';
+};
+$('admSaveThr').onclick = () => {
+  const t = Number($('admTemp').value), f = Number($('admFuel').value);
+  if (!(t >= 0) || !(f >= 0 && f <= 100)) { $('admThrMsg').textContent = 'Enter valid numbers'; return; }
+  thresholds = {temp:t, fuel:f}; store.set('yms2.thresholds', thresholds); renderPP();
+  $('admThrMsg').textContent = 'Saved: flag if more than ' + t + '\u00b0F off or fuel under ' + f + '%';
+};
+$('admReset').onclick = () => {
+  if (!confirm('Reset all sample data on this device?')) return;
+  try { Object.keys(localStorage).filter(k => k.startsWith('yms2.')).forEach(k => localStorage.removeItem(k)); } catch(e){}
+  moveState = {}; pp = {}; thresholds = Object.assign({}, DEFAULT_THR);
+  fuelLog = SEED_FUEL_LOG.slice(); store.set('yms2.fuelLog', fuelLog);
+  fuelTrailer = null; fuelSearch.value = ''; $('fuelForm').hidden = true; $('fuelMsg').textContent = '';
+  applySiteName(); renderMoves(); renderMatches(); renderFuelLog(); renderPP(); renderAdmin();
+  $('admResetMsg').textContent = 'Sample data reset';
+};
+$('admExport').onclick = () => {
+  const data = {exported: new Date().toISOString(), siteName: store.get('yms2.siteName', DEFAULT_SITE), thresholds,
+                moves: MOVES.map(m => Object.assign({}, m, {status: moveState[m.id] || 'open'})),
+                fuelLog, productProtection: pp, trailers: TRAILERS};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'yms-export.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('admExportMsg').textContent = 'Downloaded yms-export.json';
+};
+
 /* ---------- init ---------- */
 renderMoves();
 renderMatches();
 renderFuelLog();
 renderPP();
+applySiteName();
+adminGate();
 show(location.hash.slice(1));
 </script>
 </body>
