@@ -227,6 +227,8 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @keyframes newflash{0%,100%{box-shadow:none} 20%,60%{box-shadow:0 0 0 4px #facc15, 0 0 24px #facc15} 40%,80%{box-shadow:none}}
   .move.newflash{animation:newflash 2.4s ease-in-out 1;border-color:#facc15}
+  .emailmsg{min-height:20px;margin:-4px 0 8px;font-size:16px;color:var(--muted)}
+  .emailmsg.ok{color:#86efac} .emailmsg.bad{color:#fca5a5}
 </style>
 </head>
 <body>
@@ -324,6 +326,7 @@
     <div id="ptGroups"></div>
     <button class="save" id="ptSubmit">Submit inspection</button>
     <div class="msg" id="ptMsg"></div>
+    <div class="emailmsg" id="ptEmailMsg" aria-live="polite"></div>
     <h2>Recent inspections</h2>
     <table id="ptLog"><thead><tr><th>Submitted</th><th>Driver</th><th>Date</th><th>Passed</th><th>Failed</th></tr></thead><tbody></tbody></table>
   </section>
@@ -405,6 +408,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* Pre-Trip Inspection email: FormSubmit (no account). Swap for the FormSubmit random alias after activation
+   so the Gmail address is not visible in the public page source. */
+const INSPECTION_EMAIL_ENDPOINT = 'https://formsubmit.co/ajax/odubbs25@gmail.com';
+
 /* ---------- sample data (same trailers as before; locations renamed for the yard: A1, B6, Door 1 ...) ---------- */
 const TRAILERS = [
   // reefer trailers (product protection rounds). status: full | partial | dirty | oos (yard map colors)
@@ -683,7 +690,47 @@ $('ptSubmit').onclick = () => {
   $('ptDate').value = todayISO();
   document.querySelectorAll('#ptGroups input[data-note]').forEach(i => i.value = '');
   paintPT(); renderPTLog();
+  emailInspection(ptLog[0]);
 };
+
+/* email a copy of a saved inspection through FormSubmit; the localStorage save above always happens first */
+function inspectionEmailPayload(e){
+  const body = {
+    _subject: 'Pre-Trip Inspection - ' + e.driver + ' - ' + e.date + ' (' + e.fail + ' fail)',
+    _template: 'table',
+    _captcha: 'false',
+    driver: e.driver,
+    date: e.date,
+    result: e.pass + ' pass / ' + e.fail + ' fail' + (e.unchecked ? ' / ' + e.unchecked + ' not marked' : ''),
+  };
+  PT_ITEMS.forEach(k => {
+    const it = (e.items && e.items[k]) || {};
+    body[k] = it.result === 'pass' ? 'PASS' + (it.notes ? ' - ' + it.notes : '')
+            : it.result === 'fail' ? 'FAIL' + (it.notes ? ' - ' + it.notes : '')
+            : 'not marked' + (it.notes ? ' - ' + it.notes : '');
+  });
+  body.submitted_at = e.ts;
+  return body;
+}
+async function emailInspection(e){
+  const el = $('ptEmailMsg');
+  el.textContent = 'Sending email\u2026'; el.className = 'emailmsg';
+  if (navigator.onLine === false) { el.textContent = 'Email not sent (offline) \u2014 saved on device'; el.className = 'emailmsg bad'; return false; }
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    const res = await fetch(INSPECTION_EMAIL_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
+                                                        body: JSON.stringify(inspectionEmailPayload(e)), signal: ctrl ? ctrl.signal : undefined});
+    if (timer) clearTimeout(timer);
+    let data = null; try { data = await res.json(); } catch(err){}
+    const ok = res.ok && data && String(data.success) === 'true';
+    if (ok) { el.textContent = 'Emailed \u2713'; el.className = 'emailmsg ok'; return true; }
+    el.textContent = 'Email failed \u2014 saved on device' + (data && data.message ? ' (' + data.message + ')' : '');
+    el.className = 'emailmsg bad'; return false;
+  } catch(err) {
+    el.textContent = 'Email failed \u2014 saved on device'; el.className = 'emailmsg bad'; return false;
+  }
+}
 
 /* ---------- yard map (toggle inside Yard Dog Moves) ---------- */
 const YARD_ROWS = [
