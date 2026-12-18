@@ -2,351 +2,339 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YMS Prototype - Pork Plant Yard (Guymon)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Yard App - Moves, Fuels, Product Protection</title>
+<!-- yms-mockup-v2-three-sections -->
 <style>
-  :root{--bg:#0f172a;--panel:#1e293b;--panel2:#273449;--text:#e2e8f0;--muted:#94a3b8;--line:#334155;
-        --green:#22c55e;--yellow:#eab308;--orange:#f97316;--red:#ef4444;--blue:#38bdf8;--accent:#2563eb}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:#0b1220;color:var(--text)}
-  header{display:flex;align-items:center;gap:18px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
-  header h1{font-size:18px;margin:0;font-weight:700}
-  header .sub{color:var(--muted);font-size:13px}
-  nav{display:flex;gap:6px;margin-left:auto}
-  nav button{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:14px;cursor:pointer}
-  nav button.active{background:var(--accent);border-color:var(--accent)}
-  .badge{font-size:12px;padding:3px 8px;border-radius:999px;background:#14532d;color:#bbf7d0}
-  .badge.off{background:#7f1d1d;color:#fecaca}
-  main{padding:16px 20px}
-  .view{display:none}.view.active{display:block}
-  h2{margin:0 0 10px;font-size:20px}
-  .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
-  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .tile .k{color:var(--muted);font-size:13px}
-  .tile .v{font-size:30px;font-weight:800;margin-top:4px}
-  .tile .n{color:var(--muted);font-size:12px;margin-top:2px}
-  .tile.warn .v{color:var(--orange)} .tile.crit .v{color:var(--red)} .tile.good .v{color:var(--green)}
-  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 12px}
-  .legend span i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-  .yard{display:grid;grid-template-columns:repeat(11,1fr);gap:10px}
-  .zone{background:#111c30;border:1px solid var(--line);border-radius:10px;padding:8px}
-  .zone h3{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-  .slots{display:grid;gap:5px}
-  .slot{position:relative;min-height:46px;border-radius:6px;border:1px dashed #3b4a63;background:#0d1729;font-size:10px;color:#64748b;padding:3px 4px}
-  .slot.door{border-style:solid;border-color:#475569}
-  .slot .code{position:absolute;top:2px;left:4px;font-size:9px;opacity:.8}
-  .trl{margin-top:12px;border-radius:5px;padding:3px 4px;font-weight:700;font-size:11px;color:#0b1220;line-height:1.15}
-  .trl small{display:block;font-weight:600;font-size:9px}
-  .b-green{background:var(--green)} .b-yellow{background:var(--yellow)} .b-orange{background:var(--orange)} .b-red{background:var(--red);color:#fff}
-  .slot.stale{outline:2px dotted var(--blue);outline-offset:1px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
-  th{color:var(--muted);font-weight:600}
-  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
-  .pill.critical{background:#7f1d1d;color:#fecaca}.pill.warning{background:#78350f;color:#fde68a}.pill.info{background:#1e3a8a;color:#bfdbfe}
-  /* tablet */
-  .tablet{max-width:1100px;margin:0 auto;background:#0b1220;border:10px solid #1f2937;border-radius:26px;padding:16px}
-  .tbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:15px;margin-bottom:12px}
-  .current{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);border-radius:16px;padding:20px;margin-bottom:14px}
-  .current .lbl{font-size:14px;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
-  .current .big{font-size:44px;font-weight:900;margin:4px 0}
-  .current .route{font-size:30px;font-weight:700}
-  .current .meta{display:flex;gap:18px;margin-top:10px;font-size:16px;flex-wrap:wrap}
-  .tag{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:8px}
-  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-  .actions button,.bigbtn{min-height:84px;font-size:22px;font-weight:800;border-radius:14px;border:none;color:#fff;cursor:pointer}
-  .b-accept{background:#16a34a}.b-hook{background:#0891b2}.b-drop{background:#2563eb}.b-reject{background:#b91c1c}
-  .chain{background:#13233d;border:1px dashed #3b82f6;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:17px}
-  .qlist{display:grid;gap:10px}
-  .qitem{display:grid;grid-template-columns:70px 1.3fr 1.6fr 1fr 110px;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px}
-  .qitem .score{font-size:24px;font-weight:800;text-align:center;background:#0f172a;border-radius:10px;padding:8px 0}
-  .qitem .sub{font-size:13px;color:var(--muted)}
-  .qitem.blocked{opacity:.55}
-  .tt{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-right:6px}
-  .tt.live_hog{background:#fbcfe8;color:#831843}.tt.reefer{background:#bae6fd;color:#0c4a6e}.tt.dry_van{background:#e5e7eb;color:#111827}.tt.rendering{background:#d9f99d;color:#365314}
-  /* gate */
-  .gate{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
-  form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-  form .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
-  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-  input,select{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:var(--text);font-size:16px}
-  .seg{display:flex;gap:8px}.seg button{flex:1;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:var(--text);font-size:15px;cursor:pointer}
-  .seg button.on{background:var(--accent);border-color:var(--accent)}
-  .reeferbox{border:1px solid #0e7490;background:#0c2233;border-radius:10px;padding:12px;margin-bottom:12px}
-  .submit{width:100%;padding:16px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:20px;font-weight:800;cursor:pointer}
-  .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px;font-weight:700}
-  .tabs button.on{background:#334155}
-  .note{font-size:12px;color:var(--muted);margin-top:8px}
-  .foot{color:#64748b;font-size:12px;padding:10px 20px}
+  :root{--bg:#0b1220;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;
+        --blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+
+  /* three big section buttons */
+  nav.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+           padding:12px;background:#0f172a;border-bottom:1px solid var(--line)}
+  nav.tabs button{min-height:72px;font-size:20px;font-weight:800;border-radius:14px;border:2px solid var(--line);
+                  background:var(--panel);color:var(--text);cursor:pointer;padding:8px;line-height:1.15}
+  nav.tabs button.on{background:var(--blue);border-color:#60a5fa;color:#fff}
+
+  main{padding:14px 12px 40px;max-width:1000px;margin:0 auto}
+  section.view{display:none}
+  section.view.on{display:block}
+
+  /* ---------- yard dog moves ---------- */
+  .move{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--panel);
+        border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .pair{font-size:34px;font-weight:900;letter-spacing:.01em;line-height:1.1}
+  .pair .arrow{color:#60a5fa;padding:0 6px}
+  .trl{font-size:15px;color:var(--muted);margin-top:4px}
+  .btns{display:flex;gap:10px}
+  .btns button{min-width:110px;min-height:68px;font-size:22px;font-weight:800;border:none;border-radius:14px;color:#fff;cursor:pointer}
+  .start{background:var(--blue)} .done{background:var(--green)}
+  .move.started{border-color:#60a5fa;box-shadow:inset 6px 0 0 #60a5fa}
+  .move.finished{opacity:.45}
+  .move.finished .pair{text-decoration:line-through}
+  .empty{color:var(--muted);font-size:20px;text-align:center;padding:40px 0}
+  .reset{display:block;margin:18px auto 0;background:none;border:none;color:#64748b;font-size:14px;text-decoration:underline;cursor:pointer}
+
+  /* ---------- forms / fuels ---------- */
+  label{display:block;font-size:15px;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;min-height:60px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);
+               background:#0f172a;color:var(--text);font-size:24px}
+  input:focus{outline:none;border-color:#60a5fa}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chips button{min-height:52px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);
+                color:var(--text);font-size:19px;font-weight:700;cursor:pointer}
+  .chips button.on{background:var(--blue);border-color:#60a5fa}
+  .picked{margin:16px 0;padding:14px 16px;border-radius:14px;background:#13233d;border:1px solid #3b82f6;font-size:22px}
+  .picked b{font-size:28px}
+  .picked span{color:var(--muted);font-size:16px;margin-left:8px}
+  .grid3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-bottom:14px}
+  .save{width:100%;min-height:72px;border:none;border-radius:14px;background:var(--green);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+  .save:disabled{background:#334155;color:#94a3b8}
+  .msg{min-height:24px;margin:10px 0;font-size:17px;color:#86efac}
+  .msg.err{color:#fca5a5}
+  h2{font-size:18px;color:var(--muted);margin:22px 0 10px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:18px}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-size:14px;font-weight:600}
+
+  /* ---------- product protection ---------- */
+  .pp-head,.pp{display:grid;grid-template-columns:1.3fr 1.3fr .8fr 80px 1fr;gap:10px;align-items:center}
+  .pp-head{padding:0 14px 8px;color:var(--muted);font-size:14px;font-weight:600}
+  .pp{background:var(--panel);border:1px solid var(--line);border-left:8px solid #22c55e;border-radius:14px;
+      padding:12px 14px;margin-bottom:10px}
+  .pp.flag{border-left-color:var(--red);background:#2a1a22}
+  .pp.checked{opacity:.8}
+  .pp .no{font-size:24px;font-weight:800}
+  .pp .loc{font-size:14px;color:var(--muted)}
+  .temps{font-size:22px;font-weight:700}
+  .temps small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+  .fuel{font-size:22px;font-weight:700}
+  .bad{color:#f87171}
+  .flags{grid-column:1 / -1;font-size:14px;color:#fca5a5;font-weight:700}
+  .chk{display:flex;justify-content:center}
+  .chk input{width:48px;height:48px;min-height:48px;accent-color:#22c55e;cursor:pointer}
+  .addfuel{display:flex;gap:6px}
+  .addfuel input{min-height:52px;font-size:20px;padding:6px 10px}
+  .addfuel button{min-width:60px;min-height:52px;border:none;border-radius:12px;background:var(--blue);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+  .added{font-size:13px;color:#86efac}
+  .progress{color:var(--muted);font-size:16px;margin:0 0 12px}
+
+  @media (max-width:700px){
+    nav.tabs button{font-size:17px;min-height:64px}
+    .pair{font-size:27px}
+    .btns button{min-width:84px;min-height:60px;font-size:19px}
+    .grid3{grid-template-columns:1fr}
+    .pp-head{display:none}
+    .pp{grid-template-columns:1fr 1fr 64px;}
+    .pp .temps,.pp .fuel,.pp .addfuel{grid-column:auto}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Yard Management - Pork Plant Prototype</h1>
-  <span class="sub">Guymon, OK · sample yard (layout assumed) · <span id="clock"></span></span>
-  <nav>
-    <button data-v="dash" class="active">Dashboard</button>
-    <button data-v="map">Yard Map</button>
-    <button data-v="driver">Driver Tablet</button>
-    <button data-v="gate">Gate</button>
-    <button data-v="dock">Dock Schedule</button>
-  </nav>
-  <span id="conn" class="badge">Online</span>
-</header>
+<nav class="tabs" aria-label="Sections">
+  <button data-v="moves">Yard Dog<br>Moves</button>
+  <button data-v="fuels">Fuels</button>
+  <button data-v="protect">Product<br>Protection</button>
+</nav>
+
 <main>
-  <!-- DASHBOARD -->
-  <section id="dash" class="view active">
-    <div class="tiles" id="tiles"></div>
-    <div class="grid2">
-      <div class="card"><h2>Detention & welfare alerts</h2><table id="alerts"><thead><tr><th>Severity</th><th>Type</th><th>Trailer</th><th>Message</th></tr></thead><tbody></tbody></table></div>
-      <div class="card"><h2>Turns by driver (last hour)</h2><table id="drivers"><thead><tr><th>Driver</th><th>Moves</th><th>Turns/hr</th></tr></thead><tbody></tbody></table>
-        <h2 style="margin-top:16px">Avg dwell by trailer type (24h)</h2><table id="dwelltype"><tbody></tbody></table></div>
-    </div>
+  <!-- 1. YARD DOG MOVES -->
+  <section id="moves" class="view">
+    <div id="moveList"></div>
+    <button class="reset" id="resetMoves">Reset sample moves</button>
   </section>
 
-  <!-- MAP -->
-  <section id="map" class="view">
-    <h2>Yard map - trailers colored by dwell</h2>
-    <div class="legend">
-      <span><i style="background:var(--green)"></i>Fresh</span>
-      <span><i style="background:var(--yellow)"></i>Watch</span>
-      <span><i style="background:var(--orange)"></i>Long dwell / live hog &gt; 60 min</span>
-      <span><i style="background:var(--red)"></i>&gt; 24 h / live hog &gt; 90 min</span>
-      <span><i style="border:2px dotted var(--blue);background:transparent"></i>Location stale (&gt; 4 h)</span>
-      <span>H = live hog · R = reefer · DV = dry van · BP = rendering</span>
-    </div>
-    <div class="yard" id="yard"></div>
-    <p class="note">Schematic slot/zone grid for the prototype. Zone layout and counts are assumptions, not the real plant layout. GPS breadcrumbs are optional and snap to the nearest slot.</p>
-  </section>
-
-  <!-- DRIVER -->
-  <section id="driver" class="view">
-    <div class="tablet">
-      <div class="tbar"><span>Yard truck YT-2 · Driver: Yard Driver 2</span><span id="drvconn">● Online · synced 10:42</span><span>Shift moves: 2 · 2.0 turns/hr</span></div>
-      <div class="current" id="current"></div>
-      <div class="chain" id="chain"></div>
-      <h2 style="font-size:17px;color:var(--muted)">Up next in queue (scored for you)</h2>
-      <div class="qlist" id="qlist"></div>
-    </div>
-  </section>
-
-  <!-- GATE -->
-  <section id="gate" class="view">
-    <div class="gate">
-      <div class="card">
-        <div class="tabs"><button class="on" id="tabIn">Check-in</button><button id="tabOut">Check-out</button></div>
-        <form id="gateForm" onsubmit="return false">
-          <div class="row3">
-            <div><label>Carrier (SCAC)</label><select id="carrier"><option>HOGL - Live haul carrier</option><option>COLD - Refrigerated carrier</option><option>PACK - Dry van carrier</option><option>PRIV - Plant private fleet</option></select></div>
-            <div><label>Trailer #</label><input value="H-4521"></div>
-            <div><label>Trailer type</label><select id="ttype" onchange="document.getElementById('reeferBox').style.display=this.value==='Reefer'?'block':'none'"><option>Live hog</option><option>Reefer</option><option>Dry van</option><option>Rendering / byproduct</option></select></div>
-          </div>
-          <div class="row">
-            <div><label>Load status</label><div class="seg" id="loadSeg"><button class="on">Loaded</button><button>Empty</button><button>Partial</button></div></div>
-            <div><label>Drop or live?</label><div class="seg"><button class="on">Drop trailer</button><button>Live unload/load</button></div></div>
-          </div>
-          <div class="row3">
-            <div><label>Tractor #</label><input value="T-118"></div>
-            <div><label>Road driver</label><input value="Sample Driver"></div>
-            <div><label>Appointment #</label><input placeholder="scan or type" value=""></div>
-          </div>
-          <div class="row3">
-            <div><label>Seal #</label><input value=""></div>
-            <div><label>Head count (live)</label><input value="172"></div>
-            <div><label>Scale ticket (scale house)</label><input placeholder="from scale integration" value="S-26-118842"></div>
-          </div>
-          <div class="reeferbox" id="reeferBox" style="display:none">
-            <div style="font-weight:700;margin-bottom:8px">Reefer check</div>
-            <div class="row3" style="margin:0">
-              <div><label>Unit running</label><select><option>Yes</option><option>No</option></select></div>
-              <div><label>Fuel %</label><input value="65"></div>
-              <div><label>Return air °F / setpoint</label><input value="-6 / -10"></div>
-            </div>
-          </div>
-          <div class="row">
-            <div><label>Send to (zone / slot)</label><select><option>LIVE - Live hog staging (next open: LIVE-A05)</option><option>REEF - Reefer staging</option><option>DROP - Drop lot</option><option>Direct to door</option></select></div>
-            <div><label>Notes / damage</label><input placeholder="lights, tires, leaks..."></div>
-          </div>
-          <button class="submit">Check in & create yard move</button>
-          <p class="note">Dwell clock starts at check-in. Drop trailers get a gate-to-spot move in the yard driver queue automatically.</p>
-        </form>
+  <!-- 2. FUELS -->
+  <section id="fuels" class="view">
+    <label for="fuelSearch">Trailer number</label>
+    <input id="fuelSearch" type="search" inputmode="text" autocomplete="off" placeholder="Type trailer #, e.g. 8821">
+    <div class="chips" id="fuelMatches"></div>
+    <div id="fuelForm" hidden>
+      <div class="picked" id="fuelPicked"></div>
+      <div class="grid3">
+        <div><label for="gal">Gallons added</label><input id="gal" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0.0"></div>
+        <div><label for="before">Level before % (optional)</label><input id="before" type="number" inputmode="numeric" min="0" max="100"></div>
+        <div><label for="after">Level after % (optional)</label><input id="after" type="number" inputmode="numeric" min="0" max="100"></div>
       </div>
-      <div class="card">
-        <h2>Recent gate activity</h2>
-        <table><thead><tr><th>Time</th><th>Trailer</th><th>Type</th><th>In/Out</th><th>Dwell</th></tr></thead><tbody>
-          <tr><td>10:38</td><td>H-4417</td><td>Live hog</td><td>In</td><td>-</td></tr>
-          <tr><td>10:31</td><td>R-8830</td><td>Reefer</td><td>In</td><td>-</td></tr>
-          <tr><td>10:12</td><td>H-4311</td><td>Live hog</td><td>Out</td><td>2.2 h</td></tr>
-          <tr><td>09:55</td><td>DV-2210</td><td>Dry van</td><td>In</td><td>-</td></tr>
-          <tr><td>09:20</td><td>R-8611</td><td>Reefer</td><td>Out</td><td>9.0 h</td></tr>
-        </tbody></table>
-        <h2 style="margin-top:16px">Expected arrivals</h2>
-        <table><thead><tr><th>Appt</th><th>Window</th><th>Door</th><th>Status</th></tr></thead><tbody id="expected"></tbody></table>
-      </div>
+      <button class="save" id="saveFuel">Save fuel entry</button>
     </div>
+    <div class="msg" id="fuelMsg"></div>
+    <h2>Recent fuel entries</h2>
+    <table id="fuelLog"><thead><tr><th>Time</th><th>Trailer</th><th>Gallons</th><th>Before</th><th>After</th></tr></thead><tbody></tbody></table>
   </section>
 
-  <!-- DOCK -->
-  <section id="dock" class="view">
-    <h2>Dock door schedule</h2>
-    <div class="card"><table id="docktbl"><thead><tr><th>Door</th><th>Use</th><th>State</th><th>Trailer</th><th>Appointment</th><th>Window</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <!-- 3. PRODUCT PROTECTION -->
+  <section id="protect" class="view">
+    <p class="progress" id="ppProgress"></p>
+    <div class="pp-head"><div>Trailer</div><div>Setpoint / Actual</div><div>Fuel</div><div style="text-align:center">Checked</div><div>Add fuel (gal)</div></div>
+    <div id="ppList"></div>
+    <button class="reset" id="resetRound">Start new round</button>
   </section>
 </main>
-<div class="foot">Prototype mockup. Sample data. When the backend is running, the dashboard, map, driver queue and dock views load live data from the API; otherwise the built-in sample data is shown.</div>
 
 <script>
-// ---------- sample data (mirrors backend seed) ----------
-const ZONES = [
-  {code:'GATE', name:'Gate / scale', slots:[['GATE-IN','lane'],['SCALE-1','scale'],['SCALE-2','scale'],['GATE-OUT','lane']], cols:4, span:'1 / span 4', row:1},
-  {code:'LIVE', name:'Live hog staging', slots:['LIVE-A01','LIVE-A02','LIVE-A03','LIVE-A04','LIVE-A05','LIVE-A06','LIVE-B01','LIVE-B02','LIVE-B03','LIVE-B04','LIVE-B05','LIVE-B06'].map(s=>[s,'parking']), cols:6, span:'1 / span 6', row:2},
-  {code:'LAIR', name:'Live unload / lairage', slots:[['L1','door'],['L2','door'],['L3','door'],['L4','door']], cols:4, span:'7 / span 5', row:2},
-  {code:'REEF', name:'Reefer staging', slots:[...'ABC'].flatMap(r=>[1,2,3,4,5,6].map(i=>['REEF-'+r+'0'+i,'parking'])), cols:6, span:'1 / span 6', row:3},
-  {code:'WASH', name:'Washout', slots:[['WASH-1','wash'],['WASH-2','wash'],['WASH-3','wash']], cols:3, span:'7 / span 5', row:3},
-  {code:'ODCK', name:'Outbound boxed-pork dock', slots:[1,2,3,4,5,6,7,8].map(i=>['D0'+i,'door']), cols:8, span:'1 / span 6', row:4},
-  {code:'IDCK', name:'Inbound dock', slots:[['I1','door'],['I2','door'],['I3','door']], cols:3, span:'7 / span 5', row:4},
-  {code:'EMPT', name:'Empty pool', slots:[...'AB'].flatMap(r=>[1,2,3,4,5,6].map(i=>['EMPT-'+r+'0'+i,'parking'])), cols:6, span:'1 / span 6', row:5},
-  {code:'DRY', name:'Dry van staging', slots:[...'AB'].flatMap(r=>[1,2,3,4].map(i=>['DRY-'+r+'0'+i,'parking'])), cols:4, span:'7 / span 5', row:5},
-  {code:'DROP', name:'Drop lot', slots:[...'AB'].flatMap(r=>[1,2,3,4,5,6].map(i=>['DROP-'+r+'0'+i,'parking'])), cols:6, span:'1 / span 6', row:6},
-  {code:'REND', name:'Rendering / byproduct', slots:[['R1','door'],['REND-1','parking'],['REND-2','parking'],['REND-3','parking']], cols:4, span:'7 / span 5', row:6},
-  {code:'FUEL', name:'Reefer fuel island', slots:[['FUEL-1','fuel'],['FUEL-2','fuel']], cols:2, span:'1 / span 3', row:7},
-  {code:'SHOP', name:'Trailer shop', slots:[['SHOP-1','parking']], cols:1, span:'4 / span 3', row:7},
+/* ---------- sample data (same trailers as before; locations renamed for the yard: A1, B6, Door 1 ...) ---------- */
+const TRAILERS = [
+  // reefer trailers (product protection rounds)
+  {no:'R-8821', type:'reefer', loc:'A2',     load:'empty',  setpoint:-10, actual:-8,  fuel:70},
+  {no:'R-8830', type:'reefer', loc:'B4',     load:'empty',  setpoint:34,  actual:48,  fuel:55},
+  {no:'R-8802', type:'reefer', loc:'C1',     load:'loaded', setpoint:0,   actual:1,   fuel:18},
+  {no:'R-8790', type:'reefer', loc:'Door 1', load:'loaded', setpoint:-10, actual:-9,  fuel:62},
+  {no:'R-8755', type:'reefer', loc:'E2',     load:'empty',  setpoint:-10, actual:-10, fuel:40},
+  {no:'R-8701', type:'reefer', loc:'Drop B3',load:'empty',  setpoint:0,   actual:-2,  fuel:22},
+  {no:'R-8760', type:'reefer', loc:'B6',     load:'empty',  setpoint:34,  actual:36,  fuel:80},
+  // other trailers (fuel search can find these too)
+  {no:'H-4410', type:'live hog', loc:'Live A1'},
+  {no:'H-4417', type:'live hog', loc:'Live A3'},
+  {no:'H-4402', type:'live hog', loc:'Live Door 1'},
+  {no:'H-4390', type:'live hog', loc:'Live Door 2'},
+  {no:'DV-2210', type:'dry van', loc:'Dry A1'},
+  {no:'BP-310', type:'rendering', loc:'Rendering 1'},
 ];
-const T = (no, type, load, dwell, band, stale=false) => ({trailer_no:no, trailer_type:type, load_status:load, dwell_minutes:dwell, dwell_band:band, location_stale:stale});
-let trailers = {
-  'LIVE-A01':[T('H-4410','live_hog','loaded',75,'orange')], 'LIVE-A03':[T('H-4417','live_hog','loaded',25,'green')],
-  'L1':[T('H-4402','live_hog','loaded',95,'red')], 'L2':[T('H-4390','live_hog','empty',50,'yellow')],
-  'WASH-1':[T('H-4377','live_hog','empty',140,'orange')],
-  'REEF-A02':[T('R-8821','reefer','empty',200,'yellow')], 'REEF-B04':[T('R-8830','reefer','empty',60,'green')],
-  'REEF-C01':[T('R-8802','reefer','loaded',130,'yellow')], 'D01':[T('R-8790','reefer','loaded',170,'yellow')],
-  'EMPT-A02':[T('R-8755','reefer','empty',1500,'red',true)], 'DROP-B03':[T('R-8701','reefer','empty',2600,'red',true)],
-  'DRY-A01':[T('DV-2210','dry_van','loaded',110,'green')], 'I1':[T('DV-2199','dry_van','empty',300,'yellow')],
-  'REND-1':[T('BP-310','rendering','partial',400,'yellow')], 'GATE-IN':[T('H-4521','live_hog','loaded',3,'green')],
+
+const MOVES = [
+  {id:'m1', from:'Door 1',      to:'B6',          trailer:'R-8790'},
+  {id:'m2', from:'B6',          to:'Door 1',      trailer:'R-8760'},
+  {id:'m3', from:'A2',          to:'Door 3',      trailer:'R-8821'},
+  {id:'m4', from:'Live A1',     to:'Live Door 3', trailer:'H-4410'},
+  {id:'m5', from:'Live Door 2', to:'Wash 2',      trailer:'H-4390'},
+  {id:'m6', from:'C1',          to:'Fuel 1',      trailer:'R-8802'},
+  {id:'m7', from:'Dry A1',      to:'Inbound Door 2', trailer:'DV-2210'},
+  {id:'m8', from:'B4',          to:'Door 5',      trailer:'R-8830'},
+];
+
+const SEED_FUEL_LOG = [
+  {t:'09:15', trailer:'R-8821', gal:32.5, before:40, after:75},
+  {t:'08:40', trailer:'R-8755', gal:18.0, before:55, after:74},
+  {t:'07:52', trailer:'R-8790', gal:45.2, before:20, after:68},
+];
+
+/* ---------- storage (safe if localStorage is blocked) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
-let dash = {turns_per_hour:5.0, turns_last_hour:5, avg_dwell_minutes_24h:258.0, trailers_in_yard:15, open_moves:6,
-  detention_risk:1, critical_alerts:3, doors_occupied:4, doors_total:16,
-  alerts:[
-   {severity:'critical',type:'live_hog_welfare',trailer_no:'H-4402',message:'Loaded live-hog trailer H-4402 waiting 95 min at L1'},
-   {severity:'critical',type:'reefer_temp',trailer_no:'R-8830',message:'R-8830 reefer at 48.0F vs setpoint 34.0F'},
-   {severity:'critical',type:'detention_exceeded',trailer_no:'R-8802',message:'R-8802 is 10 min past free time'},
-   {severity:'warning',type:'live_hog_welfare',trailer_no:'H-4410',message:'Loaded live-hog trailer H-4410 waiting 75 min'},
-   {severity:'warning',type:'reefer_fuel',trailer_no:'R-8802',message:'R-8802 reefer fuel 18%'},
-   {severity:'warning',type:'detention_risk',trailer_no:'H-4402',message:'H-4402 has 25 min of free time left'},
-  ]};
-let drivers = [{driver_name:'Yard Driver 1',completed_moves:3,turns_per_hour:3.0},{driver_name:'Yard Driver 2',completed_moves:2,turns_per_hour:2.0}];
-let dwellByType = {live_hog:120.0, reefer:435.0, dry_van:180.0};
-let queue = [
-  {score:75.7, trailer_no:'H-4410', trailer_type:'live_hog', load_status:'loaded', move_type:'spot_to_door', from_slot:'LIVE-A01', to_slot:'L3', dwell_minutes:75, note:'Welfare warning · door L3 open', eligible:true},
-  {score:63.3, trailer_no:'R-8821', trailer_type:'reefer', load_status:'empty', move_type:'spot_to_door', from_slot:'REEF-A02', to_slot:'D03', dwell_minutes:200, note:'Appt OUT-1001 in 40 min', eligible:true},
-  {score:56.5, trailer_no:'R-8802', trailer_type:'reefer', load_status:'loaded', move_type:'to_fuel', from_slot:'REEF-C01', to_slot:'FUEL-1', dwell_minutes:130, note:'Fuel 18% · detention exceeded', eligible:true},
-  {score:48.2, trailer_no:'DV-2210', trailer_type:'dry_van', load_status:'loaded', move_type:'spot_to_door', from_slot:'DRY-A01', to_slot:'I2', dwell_minutes:110, note:'Appt IN-2001 in 20 min', eligible:true},
-  {score:40.5, trailer_no:'H-4390', trailer_type:'live_hog', load_status:'empty', move_type:'to_washout', from_slot:'L2', to_slot:'WASH-2', dwell_minutes:50, note:'Clear unload door L2', eligible:true},
-  {score:23.2, trailer_no:'R-8755', trailer_type:'reefer', load_status:'empty', move_type:'spot_to_spot', from_slot:'EMPT-A02', to_slot:'REEF-C05', dwell_minutes:1500, note:'Empty reposition', eligible:true},
-  {score:12.0, trailer_no:'R-8830', trailer_type:'reefer', load_status:'empty', move_type:'spot_to_door', from_slot:'REEF-B04', to_slot:'D05', dwell_minutes:60, note:'Door D05 occupied', eligible:false},
-];
-let current = queue[0];
-let appts = [
-  {appointment_no:'OUT-0998', door_no:'D01', direction:'outbound', window:'09:20', status:'loading', trailer_no:'R-8790'},
-  {appointment_no:'IN-2001', door_no:'I2', direction:'inbound', window:'11:00', status:'arrived', trailer_no:'DV-2210'},
-  {appointment_no:'OUT-1001', door_no:'D03', direction:'outbound', window:'11:20', status:'arrived', trailer_no:'R-8821'},
-  {appointment_no:'OUT-1002', door_no:'D05', direction:'outbound', window:'13:10', status:'arrived', trailer_no:'R-8830'},
-];
-let doors = [
-  ['L1','live_unload','occupied','H-4402'],['L2','live_unload','occupied','H-4390'],['L3','live_unload','available',''],['L4','live_unload','available',''],
-  ['D01','outbound','occupied','R-8790'],['D02','outbound','available',''],['D03','outbound','available',''],['D04','outbound','available',''],
-  ['D05','outbound','available',''],['D06','outbound','available',''],['D07','outbound','available',''],['D08','outbound','blocked',''],
-  ['I1','inbound','occupied','DV-2199'],['I2','inbound','available',''],['I3','inbound','available',''],['R1','rendering','available','']];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowHM = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12:false});
 
-const fmtDwell = m => m >= 120 ? (m/60).toFixed(1)+'h' : Math.round(m)+'m';
-const typeShort = t => ({live_hog:'H', reefer:'R', dry_van:'DV', rendering:'BP'}[t]||'');
-
-function renderTiles(){
-  const t = [
-    ['Turns / hour (last hr)', dash.turns_per_hour.toFixed(1), dash.turns_last_hour+' moves completed', 'good'],
-    ['Avg dwell (24h)', fmtDwell(dash.avg_dwell_minutes_24h), 'departed trailers', ''],
-    ['Trailers in yard', dash.trailers_in_yard, 'all types', ''],
-    ['Open moves', dash.open_moves, 'waiting for a driver', ''],
-    ['Detention risk', dash.detention_risk, '≤ 30 min free time or over', dash.detention_risk?'warn':''],
-    ['Critical alerts', dash.critical_alerts, 'welfare / temp / detention', dash.critical_alerts?'crit':''],
-  ];
-  document.getElementById('tiles').innerHTML = t.map(([k,v,n,c])=>'<div class="tile '+c+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>').join('');
-  document.querySelector('#alerts tbody').innerHTML = dash.alerts.map(a=>'<tr><td><span class="pill '+a.severity+'">'+a.severity+'</span></td><td>'+a.type.replace(/_/g,' ')+'</td><td>'+a.trailer_no+'</td><td>'+a.message+'</td></tr>').join('');
-  document.querySelector('#drivers tbody').innerHTML = drivers.map(d=>'<tr><td>'+d.driver_name+'</td><td>'+d.completed_moves+'</td><td>'+d.turns_per_hour.toFixed(1)+'</td></tr>').join('');
-  document.querySelector('#dwelltype tbody').innerHTML = Object.entries(dwellByType).map(([k,v])=>'<tr><td>'+k.replace('_',' ')+'</td><td>'+fmtDwell(v)+'</td></tr>').join('');
-}
-function renderMap(){
-  document.getElementById('yard').innerHTML = ZONES.map(z=>{
-    const slots = z.slots.map(([code,kind])=>{
-      const trs = (trailers[code]||[]).map(t=>'<div class="trl b-'+t.dwell_band+'">'+t.trailer_no+'<small>'+t.load_status+' · '+fmtDwell(t.dwell_minutes)+'</small></div>').join('');
-      const stale = (trailers[code]||[]).some(t=>t.location_stale);
-      return '<div class="slot '+(kind==='door'?'door ':'')+(stale?'stale':'')+'"><span class="code">'+code+'</span>'+trs+'</div>';
-    }).join('');
-    return '<div class="zone" style="grid-column:'+z.span+';grid-row:'+z.row+'"><h3>'+z.name+'</h3><div class="slots" style="grid-template-columns:repeat('+z.cols+',1fr)">'+slots+'</div></div>';
-  }).join('');
-}
-function renderDriver(){
-  const c = current;
-  document.getElementById('current').innerHTML = c ? (
-    '<div class="lbl">Your move · score '+c.score+'</div>'+
-    '<div class="big"><span class="tt '+c.trailer_type+'">'+c.trailer_type.replace('_',' ')+'</span> '+c.trailer_no+' <span style="font-size:22px;font-weight:600">'+c.load_status+'</span></div>'+
-    '<div class="route">'+c.from_slot+' &nbsp;➜&nbsp; '+c.to_slot+'</div>'+
-    '<div class="meta"><span class="tag">'+c.move_type.replace(/_/g,' ')+'</span><span class="tag">Dwell '+fmtDwell(c.dwell_minutes)+'</span><span class="tag">'+c.note+'</span></div>'+
-    '<div class="actions"><button class="b-accept">ACCEPT</button><button class="b-hook">HOOKED</button><button class="b-drop">DROPPED ✓</button><button class="b-reject">CAN\'T DO IT</button></div>')
-    : '<div class="big">No move assigned</div><div class="actions"><button class="b-accept" style="grid-column:span 4">GET NEXT MOVE</button></div>';
-  document.getElementById('chain').innerHTML = '↪ <b>Then:</b> H-4390 (empty hog trailer) L2 ➜ WASH-2 — right next to L3, no bobtail across the yard.';
-  document.getElementById('qlist').innerHTML = queue.slice(1).map(q=>'<div class="qitem '+(q.eligible?'':'blocked')+'"><div class="score">'+q.score.toFixed(0)+'</div>'+
-    '<div><span class="tt '+q.trailer_type+'">'+q.trailer_type.replace('_',' ')+'</span><b>'+q.trailer_no+'</b><div class="sub">'+q.load_status+' · dwell '+fmtDwell(q.dwell_minutes)+'</div></div>'+
-    '<div>'+q.from_slot+' ➜ '+q.to_slot+'<div class="sub">'+q.move_type.replace(/_/g,' ')+'</div></div>'+
-    '<div class="sub">'+q.note+'</div><div class="sub">'+(q.eligible?'ready':'blocked')+'</div></div>').join('');
-}
-function renderDock(){
-  document.querySelector('#docktbl tbody').innerHTML = doors.map(([no,use,state,tr])=>{
-    const a = appts.find(x=>x.door_no===no);
-    return '<tr><td><b>'+no+'</b></td><td>'+use.replace('_',' ')+'</td><td>'+state+'</td><td>'+tr+'</td><td>'+(a?a.appointment_no:'')+'</td><td>'+(a?a.window:'')+'</td><td>'+(a?a.status:'')+'</td></tr>';
-  }).join('');
-  document.getElementById('expected').innerHTML = appts.filter(a=>a.status!=='loading').map(a=>'<tr><td>'+a.appointment_no+'</td><td>'+a.window+'</td><td>'+a.door_no+'</td><td>'+a.status+'</td></tr>').join('');
-}
-function renderAll(){renderTiles();renderMap();renderDriver();renderDock();}
-
-// navigation (hash links allow screenshots of each view)
+/* ---------- navigation: one section at a time ---------- */
 function show(v){
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active', s.id===v));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.v===v));
+  if (!['moves','fuels','protect'].includes(v)) v = 'moves';
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === v));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+  setTimeout(() => window.scrollTo(0, 0), 0);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v; show(b.dataset.v);});
-document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
-document.getElementById('clock').textContent = new Date().toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'});
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v; show(b.dataset.v); });
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
-// optional live data from the API
-async function loadLive(){
-  if (location.protocol === 'file:') return;
-  try{
-    const d = await (await fetch('/reports/dashboard')).json();
-    dash = Object.assign(dash, d);
-    const t = await (await fetch('/reports/turns')).json(); if (t.by_driver.length) drivers = t.by_driver;
-    const dw = await (await fetch('/reports/dwell')).json(); if (dw.avg_dwell_by_type) dwellByType = dw.avg_dwell_by_type;
-    const m = await (await fetch('/yard/map')).json();
-    const nt = {}; m.slots.forEach(s=>{ if (s.trailers.length) nt[s.slot_code] = s.trailers; }); trailers = nt;
-    const us = await (await fetch('/users?role=yard_driver')).json();
-    const q = await (await fetch('/drivers/'+us[1].id+'/queue')).json();
-    const conv = x => ({score:x.score ?? 0, trailer_no:x.trailer_no, trailer_type:x.trailer_type, load_status:x.load_status, move_type:x.move_type,
-        from_slot:x.from_slot, to_slot:x.to_slot, dwell_minutes:x.dwell_minutes, eligible:x.eligible !== false,
-        note:[x.welfare_status==='warning'||x.welfare_status==='critical'?'Welfare '+x.welfare_status:'', x.appointment_no?('Appt '+x.appointment_no):'',
-              x.detention_status==='exceeded'?'Detention exceeded':(x.detention_status==='warning'?'Detention risk':''), x.blocked_reason?x.blocked_reason.replace(/_/g,' '):''].filter(Boolean).join(' · ') || ''});
-    const all = q.my_moves.map(conv).concat(q.queue.map(conv));
-    if (all.length){ current = all[0]; queue = all; }
-    const a = await (await fetch('/dock/appointments')).json();
-    appts = a.map(x=>({appointment_no:x.appointment_no, door_no:x.door_no, direction:x.direction, status:x.status, trailer_no:x.trailer_no,
-        window:new Date(x.window_start).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}));
-    const dd = await (await fetch('/dock/doors')).json();
-    doors = dd.map(x=>[x.door_no, x.direction, x.state, x.trailer_no||'']);
-    renderAll();
-  }catch(e){ /* offline or static: keep sample data */ }
+/* ---------- 1. yard dog moves ---------- */
+let moveState = store.get('yms2.moves', {});
+function renderMoves(){
+  const list = document.getElementById('moveList');
+  const open = MOVES.filter(m => moveState[m.id] !== 'done');
+  const done = MOVES.filter(m => moveState[m.id] === 'done');
+  const row = m => {
+    const st = moveState[m.id] || 'open';
+    const btn = st === 'done' ? '' : (st === 'started'
+      ? '<button class="done" data-id="'+m.id+'" data-act="done">Done</button>'
+      : '<button class="start" data-id="'+m.id+'" data-act="start">Start</button>');
+    return '<div class="move '+(st === 'started' ? 'started' : '')+(st === 'done' ? ' finished' : '')+'">'+
+      '<div><div class="pair">'+esc(m.from)+'<span class="arrow">&rarr;</span>'+esc(m.to)+'</div>'+
+      '<div class="trl">'+esc(m.trailer)+(st === 'started' ? ' &middot; started' : '')+'</div></div>'+
+      '<div class="btns">'+btn+'</div></div>';
+  };
+  list.innerHTML = (open.length ? open.map(row).join('') : '<div class="empty">No moves left</div>') + done.map(row).join('');
+  list.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => {
+    moveState[b.dataset.id] = b.dataset.act === 'start' ? 'started' : 'done';
+    store.set('yms2.moves', moveState);
+    renderMoves();
+  });
 }
-renderAll();
-show((location.hash||'#dash').slice(1)); window.scrollTo(0,0); setTimeout(()=>window.scrollTo(0,0), 50);
-loadLive();
+document.getElementById('resetMoves').onclick = () => { moveState = {}; store.del('yms2.moves'); renderMoves(); };
+
+/* ---------- 2. fuels ---------- */
+let fuelLog = store.get('yms2.fuelLog', null);
+if (!fuelLog) { fuelLog = SEED_FUEL_LOG.slice(); store.set('yms2.fuelLog', fuelLog); }
+let fuelTrailer = null;
+const fuelSearch = document.getElementById('fuelSearch');
+
+function currentLevel(no){
+  // latest known level: last fuel entry with an 'after' value, else product-protection reading
+  for (const e of fuelLog) if (e.trailer === no && e.after != null) return e.after;
+  const t = TRAILERS.find(x => x.no === no);
+  return t && t.fuel != null ? t.fuel : null;
+}
+function renderMatches(){
+  const q = fuelSearch.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const box = document.getElementById('fuelMatches');
+  const hits = TRAILERS.filter(t => !q || t.no.replace(/[^A-Z0-9]/g, '').includes(q) || t.no.replace(/[^0-9]/g, '').includes(q));
+  box.innerHTML = hits.slice(0, 8).map(t => '<button data-no="'+t.no+'" class="'+(fuelTrailer === t.no ? 'on' : '')+'">'+t.no+'</button>').join('')
+    || '<span style="color:#94a3b8;font-size:17px">No trailer found</span>';
+  box.querySelectorAll('button').forEach(b => b.onclick = () => pickTrailer(b.dataset.no));
+}
+function pickTrailer(no){
+  fuelTrailer = no;
+  const t = TRAILERS.find(x => x.no === no);
+  const lvl = currentLevel(no);
+  document.getElementById('fuelPicked').innerHTML = '<b>'+esc(no)+'</b><span>'+esc(t.loc)+(lvl != null ? ' &middot; fuel now '+lvl+'%' : '')+'</span>';
+  document.getElementById('fuelForm').hidden = false;
+  const b = document.getElementById('before');
+  b.value = lvl != null ? lvl : '';
+  document.getElementById('fuelMsg').textContent = '';
+  renderMatches();
+  document.getElementById('gal').focus();
+}
+fuelSearch.addEventListener('input', () => {
+  renderMatches();
+  const q = fuelSearch.value.trim().toUpperCase();
+  const exact = TRAILERS.filter(t => t.no === q || t.no.replace(/[^0-9]/g, '') === q);
+  if (exact.length === 1) pickTrailer(exact[0].no);
+});
+
+function addFuelEntry(trailer, gal, before, after, source){
+  fuelLog.unshift({t: nowHM(), trailer, gal, before, after, source: source || 'fuels'});
+  fuelLog = fuelLog.slice(0, 50);
+  store.set('yms2.fuelLog', fuelLog);
+  renderFuelLog();
+}
+function pct(v){ return v == null || v === '' ? '-' : v + '%'; }
+function renderFuelLog(){
+  document.querySelector('#fuelLog tbody').innerHTML = fuelLog.slice(0, 8).map(e =>
+    '<tr><td>'+esc(e.t)+'</td><td><b>'+esc(e.trailer)+'</b></td><td>'+Number(e.gal).toFixed(1)+'</td><td>'+pct(e.before)+'</td><td>'+pct(e.after)+'</td></tr>').join('')
+    || '<tr><td colspan="5" style="color:#94a3b8">No fuel entries yet</td></tr>';
+}
+const numOrNull = el => el.value === '' ? null : Number(el.value);
+document.getElementById('saveFuel').onclick = () => {
+  const msg = document.getElementById('fuelMsg');
+  const gal = numOrNull(document.getElementById('gal'));
+  if (!fuelTrailer) { msg.textContent = 'Pick a trailer first'; msg.className = 'msg err'; return; }
+  if (gal == null || !(gal > 0)) { msg.textContent = 'Enter gallons added'; msg.className = 'msg err'; return; }
+  const before = numOrNull(document.getElementById('before')), after = numOrNull(document.getElementById('after'));
+  addFuelEntry(fuelTrailer, gal, before, after, 'fuels');
+  msg.textContent = 'Saved: ' + gal.toFixed(1) + ' gal to ' + fuelTrailer;
+  msg.className = 'msg';
+  document.getElementById('gal').value = ''; document.getElementById('after').value = '';
+  fuelTrailer = null; fuelSearch.value = '';
+  document.getElementById('fuelForm').hidden = true;
+  renderMatches();
+};
+
+/* ---------- 3. product protection ---------- */
+let pp = store.get('yms2.pp', {});
+const reefers = TRAILERS.filter(t => t.type === 'reefer');
+function renderPP(){
+  const list = document.getElementById('ppList');
+  let checked = 0;
+  list.innerHTML = reefers.map(t => {
+    const s = pp[t.no] || {};
+    if (s.checked) checked++;
+    const lvl = currentLevel(t.no);
+    const fuel = lvl != null ? lvl : t.fuel;
+    const tempBad = Math.abs(t.actual - t.setpoint) > 5;
+    const fuelBad = fuel < 25;
+    const flags = [tempBad ? 'Temp ' + Math.abs(t.actual - t.setpoint) + '\u00b0F off setpoint' : '', fuelBad ? 'Fuel under 25%' : ''].filter(Boolean);
+    return '<div class="pp'+(flags.length ? ' flag' : '')+(s.checked ? ' checked' : '')+'">'+
+      '<div><div class="no">'+t.no+'</div><div class="loc">'+esc(t.loc)+' &middot; '+t.load+'</div></div>'+
+      '<div class="temps '+(tempBad ? 'bad' : '')+'">'+t.setpoint+'\u00b0F / '+t.actual+'\u00b0F<small>setpoint / actual</small></div>'+
+      '<div class="fuel '+(fuelBad ? 'bad' : '')+'">'+fuel+'%</div>'+
+      '<div class="chk"><input type="checkbox" data-no="'+t.no+'" aria-label="Checked '+t.no+'"'+(s.checked ? ' checked' : '')+'></div>'+
+      '<div><div class="addfuel"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="gal" data-gal="'+t.no+'"><button data-add="'+t.no+'">Add</button></div>'+
+      (s.added ? '<div class="added">+'+Number(s.added).toFixed(1)+' gal this round</div>' : '')+'</div>'+
+      (flags.length ? '<div class="flags">&#9888; '+flags.join(' &middot; ')+'</div>' : '')+
+      '</div>';
+  }).join('');
+  document.getElementById('ppProgress').textContent = checked + ' of ' + reefers.length + ' checked';
+  list.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
+    pp[c.dataset.no] = Object.assign({}, pp[c.dataset.no], {checked: c.checked});
+    store.set('yms2.pp', pp); renderPP();
+  });
+  list.querySelectorAll('button[data-add]').forEach(b => b.onclick = () => {
+    const no = b.dataset.add;
+    const inp = list.querySelector('input[data-gal="'+no+'"]');
+    const gal = inp.value === '' ? 0 : Number(inp.value);
+    if (!(gal > 0)) { inp.focus(); return; }
+    const before = currentLevel(no);
+    pp[no] = Object.assign({}, pp[no], {added: ((pp[no] && pp[no].added) || 0) + gal, checked: true});
+    store.set('yms2.pp', pp);
+    addFuelEntry(no, gal, before, null, 'product protection');
+    renderPP();
+  });
+}
+document.getElementById('resetRound').onclick = () => { pp = {}; store.del('yms2.pp'); renderPP(); };
+
+/* ---------- init ---------- */
+renderMoves();
+renderMatches();
+renderFuelLog();
+renderPP();
+show(location.hash.slice(1));
 </script>
 </body>
 </html>
