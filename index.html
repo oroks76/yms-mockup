@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <title>Yard App - Guymon Front Page</title>
-<!-- yms-mockup-v3-front-page -->
+<!-- yms-mockup-v4-idle-chime -->
 <style>
   :root{--bg:#0b1220;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;
         --blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626}
@@ -208,6 +208,25 @@
     .pp{grid-template-columns:1fr 1fr 64px;}
     .pp .temps,.pp .fuel,.pp .addfuel{grid-column:auto}
   }
+
+  /* ---------- v4: idle chime in Yard Dog Moves ---------- */
+  .alertbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .alertbar button{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);
+                   color:var(--text);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+  .alertbar button.muted{border-color:#f87171;color:#fca5a5}
+  .alertbar button.sim{margin-left:auto;border-style:dashed;color:var(--muted);font-size:15px}
+  .alertbar .snd{font-size:14px;color:var(--muted)}
+  .alertbar .snd.ok{color:#86efac}
+  .idle{display:flex;align-items:center;gap:10px;background:#13233d;border:1px dashed #60a5fa;color:#bfdbfe;border-radius:12px;
+        padding:10px 14px;font-size:18px;font-weight:700;margin:0 0 12px}
+  .idle[hidden]{display:none}
+  .idle small{font-weight:500;color:#93c5fd;margin-left:auto;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d4ed8;color:#fff;font-size:20px;
+         font-weight:800;padding:14px 22px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;
+         transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @keyframes newflash{0%,100%{box-shadow:none} 20%,60%{box-shadow:0 0 0 4px #facc15, 0 0 24px #facc15} 40%,80%{box-shadow:none}}
+  .move.newflash{animation:newflash 2.4s ease-in-out 1;border-color:#facc15}
 </style>
 </head>
 <body>
@@ -239,11 +258,18 @@
 
   <!-- 1. YARD DOG MOVES -->
   <section id="moves" class="view">
+    <div class="alertbar" aria-label="Move alert settings">
+      <button id="muteBtn" type="button" aria-pressed="false">&#128276; Sound on</button>
+      <button id="soundBtn" type="button">Enable sound</button>
+      <span class="snd" id="soundState">Tap "Enable sound" once so the tablet can play the chime</span>
+      <button id="simMove" type="button" class="sim">Simulate new move (demo)</button>
+    </div>
     <div class="seg" role="tablist" aria-label="Moves or yard map">
       <button id="segMoves" class="on" data-pane="movesPane">Moves</button>
       <button id="segMap" data-pane="mapPane">Yard Map</button>
     </div>
     <div id="movesPane">
+    <div class="idle" id="idleBanner" hidden><span>&#9203; No moves &mdash; waiting</span><small id="idleInfo"></small></div>
     <div id="moveList"></div>
     <button class="reset" id="resetMoves">Reset sample moves</button>
     </div>
@@ -369,13 +395,14 @@
 
         <div class="acard">
           <h3>About / version</h3>
-          <p>Yard App prototype v3 (front page with four sections + admin). Single offline HTML file; data stays on this device.<br>Build marker: yms-mockup-v3-front-page</p>
+          <p>Yard App prototype v4 (idle chime in Yard Dog Moves). Single offline HTML file; data stays on this device.<br>Build marker: yms-mockup-v4-idle-chime</p>
           <button class="abtn ghost" id="admLock">Lock admin</button>
         </div>
       </div>
     </div>
   </section>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ---------- sample data (same trailers as before; locations renamed for the yard: A1, B6, Door 1 ...) ---------- */
@@ -445,7 +472,9 @@ document.querySelectorAll('nav.tabs button, .tile, .homebtn').forEach(b => b.onc
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
 /* ---------- 1. yard dog moves ---------- */
-let moveState = store.get('yms2.moves', {});
+  let moveState = store.get('yms2.moves', {});
+  const EXTRA_MOVES = store.get('yms2.extraMoves', []);
+  EXTRA_MOVES.forEach(m => { if (!MOVES.some(x => x.id === m.id)) MOVES.push(m); });
 function renderMoves(){
   const list = document.getElementById('moveList');
   const open = MOVES.filter(m => moveState[m.id] !== 'done');
@@ -455,7 +484,7 @@ function renderMoves(){
     const btn = st === 'done' ? '' : (st === 'started'
       ? '<button class="done" data-id="'+m.id+'" data-act="done">Done</button>'
       : '<button class="start" data-id="'+m.id+'" data-act="start">Start</button>');
-    return '<div class="move '+(st === 'started' ? 'started' : '')+(st === 'done' ? ' finished' : '')+'" data-trailer="'+esc(m.trailer)+'">'+
+    return '<div class="move '+(st === 'started' ? 'started' : '')+(st === 'done' ? ' finished' : '')+'" data-trailer="'+esc(m.trailer)+'" data-mid="'+esc(m.id)+'">'+
       '<div><div class="pair">'+esc(m.from)+'<span class="arrow">&rarr;</span>'+esc(m.to)+'</div>'+
       '<div class="trl">'+esc(m.trailer)+(st === 'started' ? ' &middot; started' : '')+'</div></div>'+
       '<div class="btns">'+btn+'</div></div>';
@@ -466,9 +495,10 @@ function renderMoves(){
     store.set('yms2.moves', moveState);
     renderMoves();
     renderDetail();
+    updateIdle();
   });
 }
-document.getElementById('resetMoves').onclick = () => { moveState = {}; store.del('yms2.moves'); renderMoves(); };
+document.getElementById('resetMoves').onclick = () => { moveState = {}; store.del('yms2.moves'); renderMoves(); updateIdle(); };
 
 /* ---------- 2. fuels ---------- */
 let fuelLog = store.get('yms2.fuelLog', null);
@@ -717,6 +747,141 @@ function showPane(pane, highlightTrailer){
 $('segMoves').onclick = () => showPane('movesPane');
 $('segMap').onclick = () => showPane('mapPane');
 
+/* ---------- v4: idle chime (Yard Dog Moves) ----------
+   While there are ZERO pending moves (every move Done), show "No moves - waiting" and play a short
+   two-tone chime 2 minutes after the list became empty, then every 2 minutes, until a pending move appears.
+   ?idleSec=10 shortens the interval for testing. No service worker / notifications: only works while the page is open. */
+const IDLE_PARAM = Number(new URLSearchParams(location.search).get('idleSec'));
+const IDLE_MS = (IDLE_PARAM > 0 ? IDLE_PARAM : 120) * 1000;
+let alertsMuted = store.get('yms2.alertsMuted', false) === true;
+let audioCtx = null, soundUnlocked = false;
+let idleTimer = null, idleSince = null, idleChimeCount = 0, lastChimeAt = null;
+const pendingMoves = () => MOVES.filter(m => moveState[m.id] !== 'done');
+
+function unlockAudio(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().then(markSoundState, markSoundState);
+    // silent blip helps iOS unlock audio inside the tap
+    const b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+    src.buffer = b; src.connect(audioCtx.destination); src.start(0);
+    soundUnlocked = true;
+  } catch(e){}
+  markSoundState();
+  return soundUnlocked;
+}
+function markSoundState(){
+  const el = $('soundState');
+  if (!el) return;
+  const running = audioCtx && audioCtx.state === 'running';
+  el.textContent = running ? 'Sound enabled' : 'Tap "Enable sound" once so the tablet can play the chime';
+  el.className = 'snd' + (running ? ' ok' : '');
+  $('soundBtn').hidden = !!running;
+}
+function tone(freq, start, dur, gain){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+  g.gain.setValueAtTime(gain, start + dur - 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.02);
+}
+function playIdleChime(){
+  idleChimeCount++; lastChimeAt = new Date().toISOString();
+  if (alertsMuted) return false;
+  try {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime + 0.02;
+      tone(880, t, 0.2, 0.9);          // two-tone chime, ~0.4 s
+      tone(1175, t + 0.2, 0.24, 0.9);
+    }
+  } catch(e){}
+  try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([200, 100, 200]); } catch(e){}
+  return true;
+}
+function idleTick(){
+  idleTimer = null;
+  if (pendingMoves().length) { updateIdle(); return; }
+  playIdleChime();
+  renderIdleBanner();
+  idleTimer = setTimeout(idleTick, IDLE_MS);
+}
+function renderIdleBanner(){
+  const idle = pendingMoves().length === 0;
+  $('idleBanner').hidden = !idle;
+  if (!idle) return;
+  const every = IDLE_MS >= 60000 ? (IDLE_MS / 60000) + ' min' : (IDLE_MS / 1000) + ' s';
+  $('idleInfo').textContent = (alertsMuted ? 'Chime muted' : 'Chime every ' + every) + (idleChimeCount ? ' \u00b7 chimed ' + idleChimeCount + '\u00d7' : '');
+}
+function updateIdle(){
+  const idle = pendingMoves().length === 0;
+  if (idle && !idleTimer) {
+    idleSince = Date.now(); idleChimeCount = 0;
+    idleTimer = setTimeout(idleTick, IDLE_MS);   // first chime one interval after going empty
+  } else if (!idle && idleTimer) {
+    clearTimeout(idleTimer); idleTimer = null; idleSince = null;
+  } else if (!idle) { idleSince = null; }
+  renderIdleBanner();
+}
+function renderMuteBtn(){
+  const b = $('muteBtn');
+  b.innerHTML = alertsMuted ? '&#128277; Muted' : '&#128276; Sound on';
+  b.classList.toggle('muted', alertsMuted);
+  b.setAttribute('aria-pressed', String(alertsMuted));
+}
+$('muteBtn').onclick = () => {
+  unlockAudio();
+  alertsMuted = !alertsMuted; store.set('yms2.alertsMuted', alertsMuted);
+  renderMuteBtn(); renderIdleBanner();
+};
+$('soundBtn').onclick = () => { unlockAudio(); };
+// unlock audio on the first tap anywhere (browsers require a user gesture)
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!audioCtx || audioCtx.state !== 'running') unlockAudio(); }, {passive:true}));
+
+/* demo: add a random plausible move (silent; highlights the row and shows a toast) */
+let simCount = 0, toastTimer = null;
+function showToast(text){
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function simulateNewMove(){
+  const spots = [...new Set(YARD_ROWS.flatMap(r => r[1]))];
+  const from = spots[Math.floor(Math.random() * spots.length)];
+  let to = from; while (to === from) to = spots[Math.floor(Math.random() * spots.length)];
+  const trailer = TRAILERS[Math.floor(Math.random() * TRAILERS.length)].no;
+  const m = {id: 'sim-' + Date.now() + '-' + (++simCount), from, to, trailer, simulated: true};
+  MOVES.unshift(m);
+  const extra = store.get('yms2.extraMoves', []); extra.unshift(m); store.set('yms2.extraMoves', extra.slice(0, 30));
+  renderMoves(); renderMap(); renderDetail(); updateIdle();
+  showPane('movesPane');
+  const row = document.querySelector('#moveList .move[data-mid="' + m.id + '"]');
+  if (row) { row.classList.add('newflash'); setTimeout(() => row.classList.remove('newflash'), 2600); }
+  showToast('New move: ' + from + ' \u2192 ' + to);
+  return m;
+}
+$('simMove').onclick = () => { unlockAudio(); simulateNewMove(); };
+// other tabs/windows on this device: pick up their move changes
+window.addEventListener('storage', e => {
+  if (!e.key) return;
+  if (e.key === 'yms2.extraMoves') {
+    const extra = store.get('yms2.extraMoves', []);
+    extra.slice().reverse().forEach(m => { if (!MOVES.some(x => x.id === m.id)) MOVES.unshift(m); });
+    renderMoves(); renderMap(); renderDetail(); updateIdle();
+  } else if (e.key === 'yms2.moves') {
+    moveState = store.get('yms2.moves', {}); renderMoves(); renderDetail(); updateIdle();
+  } else if (e.key === 'yms2.alertsMuted') {
+    alertsMuted = store.get('yms2.alertsMuted', false) === true; renderMuteBtn(); renderIdleBanner();
+  }
+});
+// demo helper for testing
+window.__idleDebug = () => ({pending: pendingMoves().length, idle: !!idleTimer, idleSince, idleChimeCount, lastChimeAt, alertsMuted, idleMs: IDLE_MS,
+                             audio: audioCtx ? audioCtx.state : 'none'});
+
 /* ---------- 5. admin (site maintainers) ---------- */
 const DEFAULT_SITE = 'Seaboard Foods \u00b7 Guymon Yard';
 const DEFAULT_THR = {temp:5, fuel:25};
@@ -765,17 +930,19 @@ $('admReset').onclick = () => {
   if (!confirm('Reset all sample data on this device?')) return;
   try { Object.keys(localStorage).filter(k => k.startsWith('yms2.')).forEach(k => localStorage.removeItem(k)); } catch(e){}
   moveState = {}; pp = {}; thresholds = Object.assign({}, DEFAULT_THR);
+  for (let i = MOVES.length - 1; i >= 0; i--) if (MOVES[i].simulated) MOVES.splice(i, 1);
+  alertsMuted = false; renderMuteBtn();
   fuelLog = SEED_FUEL_LOG.slice(); store.set('yms2.fuelLog', fuelLog);
   ptLog = SEED_PT.slice(); store.set('yms2.pretrip', ptLog); ptState = {};
   $('ptDriver').value = ''; $('ptDate').value = todayISO(); $('ptMsg').textContent = '';
   document.querySelectorAll('#ptGroups input[data-note]').forEach(i => i.value = ''); paintPT(); renderPTLog();
   fuelTrailer = null; fuelSearch.value = ''; $('fuelForm').hidden = true; $('fuelMsg').textContent = '';
-  applySiteName(); renderMoves(); renderMatches(); renderFuelLog(); renderPP(); renderAdmin();
+  applySiteName(); renderMoves(); renderMatches(); renderFuelLog(); renderPP(); renderAdmin(); updateIdle();
   $('admResetMsg').textContent = 'Sample data reset';
 };
 $('admExport').onclick = () => {
   const data = {exported: new Date().toISOString(), siteName: store.get('yms2.siteName', DEFAULT_SITE), thresholds,
-                moves: MOVES.map(m => Object.assign({}, m, {status: moveState[m.id] || 'open'})),
+                moves: MOVES.map(m => Object.assign({}, m, {status: moveState[m.id] || 'open'})), alertsMuted,
                 fuelLog, productProtection: pp, preTripInspections: ptLog, trailers: TRAILERS};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
@@ -795,7 +962,10 @@ buildPT();
 renderPTLog();
 applySiteName();
 adminGate();
+renderMuteBtn();
+markSoundState();
 show(location.hash.slice(1));
+updateIdle();
 </script>
 </body>
 </html>
